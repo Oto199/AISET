@@ -28,7 +28,7 @@ export function mapRoom(raw) {
   if (!raw) return null;
   const s = String(raw).toLowerCase().replace(/\\,/g, ',').replace(/\s+/g, ' ').trim();
   if (!s) return null;
-  if (/\btsu\b|online|zoom|examination cent|exam cent|library/.test(s)) return 'offsite';
+  if (/\btsu\b|online|moodle|zoom|examination cent|exam cent|library/.test(s)) return 'offsite';
   if (/m[zj]ia|mik[h]?[ea]l[ae]?dze|mikleadze|\bmma\b|მზია/.test(s)) return 'MMA';
   if (/computer\s*lab|კომპიუტერ/.test(s)) return '2.2';
   if (/meeting\s*room|co?n?f?e?rence room|coference room|შეხვედრ/.test(s)) return '5.8';

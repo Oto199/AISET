@@ -9,7 +9,7 @@ test('room mapping: every spelling seen in ISET calendars', () => {
     'Conference Hall': 'CH', 'conference hall': 'CH', 'Conferece hall': 'CH', 'ISET Conference Hall': 'CH', 'Conference Hall of ISET': 'CH', 'საკონფერენციო დარბაზი': 'CH',
     'Computer Lab': '2.2', 'ISET Computer Lab ': '2.2', 'Computer Lab\\, Floor 2': '2.2', 'computer lab, 2nd floor': '2.2', 'Room 2.2': '2.2',
     'Meeting Room': '5.8', 'Conference room': '5.8', 'Coference room': '5.8', '5.8': '5.8',
-    'TSU examination center': 'offsite', 'TSU Exam Centre': 'offsite', 'Online': 'offsite', 'TSU 1st Building\\, Library ': 'offsite',
+    'TSU examination center': 'offsite', 'TSU Exam Centre': 'offsite', 'Online': 'offsite', 'moodle': 'offsite', 'TSU 1st Building\\, Library ': 'offsite',
   };
   for (const [raw, want] of Object.entries(cases)) assert.equal(mapRoom(raw), want, raw);
   for (const raw of ['TBA', 'English Department 3.12', '', null, 'ISET Building']) assert.equal(mapRoom(raw), null, String(raw));
