@@ -5,7 +5,9 @@
   "main": "index.js",
   "scripts": {
     "sync": "NODE_USE_ENV_PROXY=1 node scripts/sync.mjs",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "build": "node scripts/build.mjs",
+    "serve": "node scripts/build.mjs && python3 -m http.server 8765 -d dist"
   },
   "keywords": [],
   "author": "",
