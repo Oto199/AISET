@@ -1,0 +1,17 @@
+{
+  "name": "aiset",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "sync": "NODE_USE_ENV_PROXY=1 node scripts/sync.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "ical.js": "^2.2.1"
+  },
+  "type": "module"
+}
