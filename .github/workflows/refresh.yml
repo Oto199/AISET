@@ -1,13 +1,12 @@
-# Refresh the class schedule from ISET's Google Calendars every 30 minutes, 09:00–23:00 Tbilisi time (UTC+4),
+# Refresh the class schedule from ISET's Google Calendars every 30 minutes, 09:00–23:30 Tbilisi time,
 # and deploy to Firebase Hosting only when the classes changed, or the live copy is over 2 hours old.
 # Needs: repository variable SITE_URL (e.g. https://aiset.tech) and secret FIREBASE_SERVICE_ACCOUNT_AISET_APP (see docs/setup.md).
 name: Refresh schedule
 
 on:
-  schedule:
-    - cron: '7,37 5-18 * * *'   # 09:07–22:37 Tbilisi (GitHub delays or drops runs on the hour)
-    - cron: '7 19 * * *'        # 23:07 Tbilisi
-  workflow_dispatch:            # "Run workflow" button, for a refresh on demand
+  workflow_dispatch:            # the timer (scripts/refresh-timer.gs, in Google Apps Script), or the "Run workflow" button
+    inputs:
+      timer: { description: 'Publish only if something changed', type: boolean, default: false }
   push:
     branches: [main]            # code changes deploy at once
 
@@ -25,7 +24,7 @@ jobs:
       - run: npm run sync
       - id: check
         run: |
-          if [ "${{ github.event_name }}" = "schedule" ]; then
+          if [ "${{ inputs.timer }}" = "true" ]; then
             echo "deploy=$(node scripts/changed.mjs '${{ vars.SITE_URL }}')" >> "$GITHUB_OUTPUT"
           else
             echo "deploy=true" >> "$GITHUB_OUTPUT"

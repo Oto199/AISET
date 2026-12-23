@@ -20,10 +20,14 @@ When a step says "send me", paste it into the chat and I'll do the rest.
 3. Wait until Firebase says **Connected** (minutes to a few hours). It issues the HTTPS certificate itself.
 4. **Authentication → Settings → Authorized domains → Add** `aiset.tech`, so Google sign-in works there.
 
-## 4. Auto-refresh every 30 minutes (done 23 Dec 2026)
+## 4. Auto-refresh every 30 minutes
 
 - Private repository <https://github.com/Oto199/aiset>, workflow `.github/workflows/refresh.yml`. Every push to `main` also publishes the site.
-- The variable `SITE_URL` is `https://aiset-app.web.app`; change it when the .tech domain works.
+- GitHub's own timer never started a run, so the timer is a Google Apps Script: `scripts/refresh-timer.gs`. To set it up again:
+  1. GitHub → Settings → Developer settings → Fine-grained tokens: only the `aiset` repository, **Actions: Read and write**, one year.
+  2. <https://script.new>: paste the script. Project Settings → Script properties: add `GITHUB_KEY` with the token.
+  3. Run `start` once and allow it. Google emails you if a refresh can't be started, for example when the token expires.
+- The variable `SITE_URL` is `https://aiset.tech`.
 - The secret `FIREBASE_SERVICE_ACCOUNT_AISET_APP` was made by `npx firebase init hosting:github`. If it is ever lost, run that again:
   answer `Oto199/aiset`, then No to everything else, and delete the `firebase-hosting-pull-request.yml` it adds.
 - Still to do once: Firebase console → **Hosting → ⋮ → Release storage settings** → keep **10** versions, so old releases don't pile up.
