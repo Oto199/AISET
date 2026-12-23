@@ -7,7 +7,9 @@ const site = (process.argv[2] || '').replace(/\/$/, '');
 const fresh = JSON.parse(await fs.readFile('data/schedule.json', 'utf8'));
 let live = null;
 try { const r = await fetch(`${site}/schedule.json`, { cache: 'no-store' }); if (r.ok) live = await r.json(); } catch {}
-const key = (d) => JSON.stringify([d.events, d.elsewhere, d.unmatched]);
+// Sorted, because Google lists classes that start together in a different order from one day to the next.
+const sorted = (list) => (list || []).map((e) => JSON.stringify(e)).sort();
+const key = (d) => JSON.stringify([sorted(d.events), sorted(d.elsewhere), sorted(Object.entries(d.unmatched || {}))]);
 let why = 'first deploy';
 if (live) {
   if (key(live) !== key(fresh)) why = 'classes changed';
