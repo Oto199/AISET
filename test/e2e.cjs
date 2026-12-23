@@ -2,7 +2,8 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 (async () => {
-  const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } }); const p = await ctx.newPage();
+  const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } }); await ctx.addInitScript(() => localStorage.setItem('aiset.view', '"simple"')); // this script drives the Simplified view
+  const p = await ctx.newPage();
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.goto('http://localhost:8765/'); await p.waitForSelector('.room.free, .room.busy, .room.soon');
   // book tomorrow-ish: pick next weekday Tue 15 Dec in 3.13 at 12:00-13:30

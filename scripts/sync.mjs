@@ -1,8 +1,9 @@
+import { pathToFileURL } from 'node:url';
 // Fetch ISET's public class-schedule calendars, expand recurrences, map rooms, write data/schedule.json.
 // Usage: node scripts/sync.mjs [--offline]   (--offline re-parses the last downloaded data/raw/*.ics)
 import fs from 'node:fs/promises';
 import ICAL from 'ical.js';
-import { mapRoom, splitTitle, toHHMM, tbilisiNow, addDays } from '../src/logic.js';
+import { mapRoom, placeName, splitTitle, toHHMM, tbilisiNow, addDays } from '../src/logic.js';
 
 export const CALENDARS = [
   { key: 'ba-2030', prog: 'BA', cohort: 'BA class of 2030', id: 'c_dbce19aba5b000efda5711585e65e061fd2957b92a4c9c36fc47740669e8116d' },
@@ -44,7 +45,7 @@ export function parseIcs(text, cal, from, to) {
   }
   for (const m of masters) for (const o of overrides.get(m.uid) || []) m.relateException(o);
 
-  const out = [];
+  const out = [], elsewhere = [];
   const unmatched = new Map();
   const endLimit = ICAL.Time.fromDateString(addDays(to, 1));
   const push = (item, start, end, status) => {
@@ -56,9 +57,10 @@ export function parseIcs(text, cal, from, to) {
     if (eMin <= a.m) return;
     const loc = item.location || '';
     const room = mapRoom(loc);
-    if (room === null) { if (loc.trim()) unmatched.set(loc.trim(), (unmatched.get(loc.trim()) || 0) + 1); return; }
-    if (room === 'offsite') return;
+    if (room === null && loc.trim()) unmatched.set(loc.trim(), (unmatched.get(loc.trim()) || 0) + 1);
     const { course, lecturer } = splitTitle(item.summary);
+    // Not in one of the building's rooms (TSU exams, online, no room given): kept apart, so a class still sees it.
+    if (room === null || room === 'offsite') { elsewhere.push({ r: placeName(loc), d: a.d, s: a.m, e: eMin, t: course, c: cal.cohort }); return; }
     out.push({ r: room, d: a.d, s: a.m, e: eMin, t: course, l: lecturer, p: cal.prog, c: cal.cohort });
   };
   for (const ev of masters) {
@@ -71,12 +73,18 @@ export function parseIcs(text, cal, from, to) {
       push(det.item, det.startDate, det.endDate, det.item.component.getFirstPropertyValue('status'));
     }
   }
-  return { events: out, unmatched };
+  return { events: out, elsewhere, unmatched };
 }
 
 export function dedupe(events) {
-  const seen = new Set();
-  return events.filter((e) => { const k = `${e.r}|${e.d}|${e.s}|${e.e}|${e.t}`; if (seen.has(k)) return false; seen.add(k); return true; })
+  // The same session in two calendars is one event; `also` lists the other classes that share it.
+  const seen = new Map();
+  for (const e of events) {
+    const k = `${e.r}|${e.d}|${e.s}|${e.e}|${e.t}`, first = seen.get(k);
+    if (!first) seen.set(k, { ...e });
+    else if (first.c !== e.c && !first.also?.includes(e.c)) (first.also ||= []).push(e.c);
+  }
+  return [...seen.values()]
     .sort((a, b) => a.d.localeCompare(b.d) || a.s - b.s || a.r.localeCompare(b.r));
 }
 
@@ -85,7 +93,7 @@ async function main() {
   const today = tbilisiNow().date;
   const from = addDays(today, -21), to = addDays(today, 180);
   await fs.mkdir('data/raw', { recursive: true });
-  let all = [];
+  let all = [], elsewhere = [];
   const unmatched = new Map();
   const sources = [];
   for (const cal of CALENDARS) {
@@ -97,16 +105,17 @@ async function main() {
       text = await res.text();
       await fs.writeFile(`data/raw/${cal.key}.ics`, text);
     }
-    const { events, unmatched: um } = parseIcs(text, cal, from, to);
+    const { events, elsewhere: ew, unmatched: um } = parseIcs(text, cal, from, to);
     for (const [k, v] of um) unmatched.set(k, (unmatched.get(k) || 0) + v);
     sources.push({ key: cal.key, cohort: cal.cohort, events: events.length });
-    all = all.concat(events);
+    all = all.concat(events); elsewhere = elsewhere.concat(ew);
   }
-  all = dedupe(all);
-  const out = { syncedAt: new Date().toISOString(), live: !offline || undefined, window: { from, to }, sources, unmatched: Object.fromEntries([...unmatched].sort((a, b) => b[1] - a[1])), events: all };
+  all = dedupe(all); elsewhere = dedupe(elsewhere);
+  const out = { syncedAt: new Date().toISOString(), live: !offline || undefined, window: { from, to }, sources, unmatched: Object.fromEntries([...unmatched].sort((a, b) => b[1] - a[1])), events: all, elsewhere };
   await fs.writeFile('data/schedule.json', JSON.stringify(out));
-  console.log(`events ${all.length} (${from} → ${to})`);
+  console.log(`events ${all.length} (${from} → ${to}), elsewhere ${elsewhere.length}, shared by classes ${all.filter((e) => e.also).length}`);
   for (const s of sources) console.log(`  ${s.cohort.padEnd(20)} ${s.events}`);
   console.log('unmatched locations:', out.unmatched);
 }
-if (import.meta.url === `file://${process.argv[1]}`) main().catch((e) => { console.error(e.message); process.exit(1); });
+// Run when called directly (works with Windows paths too), not when imported by the tests.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch((e) => { console.error(e.message); process.exit(1); });

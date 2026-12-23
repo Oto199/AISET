@@ -5,6 +5,20 @@ whether it is **free**, **in use**, or has something **starting within the hour*
 
 Live: https://claude.ai/artifact/Bb67cnd1YkG79jMvZ6G462 (share it from its page on claude.ai).
 
+## Views and class chips
+
+- **Guided** (default on wide screens): the building drawn from the inside — pale green corridors, the library, lobby, stud room, and a lift
+  that follows your cursor (or your tap) to the floor you point at. Bookable rooms are the white cards.
+- **On phones** the guided view shows one floor at a time: tap a lift stop (5–1, each with its count of free rooms) to ride there.
+  Date, time and filters sit behind one button so the screen stays calm.
+- **Simplified**: the compact card view with every floor at once.
+- **Class chips** (All classes, BA30, BA29, BA28, and More for BA27 and the MA classes): pick your class and each room card lists that
+  class's lectures there today, shortened ("Math 1 lecture 9:00–10:45"; past ones crossed out, the current one marked). On a phone the
+  lift rides to the floor of your next lecture, and floors with your lectures get a blue dot. Room status (free / in use) still counts
+  every class, so it stays right for booking.
+
+The choice of view and class is remembered in the browser.
+
 ## Where the data comes from
 
 ISET publishes class schedules as eight public Google Calendars embedded on iset.ge:
@@ -37,7 +51,7 @@ or another booking (back-to-back is fine).
 
 ```bash
 npm install
-npm run sync      # fetch live calendars (needs calendar.google.com reachable); add -- --offline to reparse data/raw
+npm run sync      # fetch live calendars from calendar.google.com (Windows, macOS, Linux); add -- --offline to reparse data/raw
 npm test          # unit tests: parser, room mapping, booking rules, search
 npm run serve     # build dist/ and serve on http://localhost:8765
 node test/e2e.cjs # end-to-end booking flow against the local server (Playwright)
@@ -66,3 +80,25 @@ All UI strings live in `web/i18n.js`. Add a `ka` block with the same keys and se
 - `scripts/sync.mjs` — calendar download and parsing; `scripts/build.mjs` — assembles `dist/`
 - `web/` — page, app script, strings
 - `test/` — unit tests and e2e
+
+## Sign-in, bookings and going live
+
+Booking needs a verified @iset.ge Google account; anyone can look without signing in. Bookings are stored in Firestore, and
+`firestore.rules` enforces the account check, building hours, a 4-hour limit, and no double booking. The site is an installable web
+app, and a GitHub Action refreshes the schedule every 30 minutes, 09:00–23:00 Tbilisi time. Until `web/firebase-config.js` has a
+config, the page works as before, with bookings kept in the browser. To go live, follow [docs/setup.md](docs/setup.md).
+
+## iPhone widget
+
+`widget.html` explains how to add a Home Screen or Lock Screen widget with the free Scriptable app. The page copies
+`web/widget/aiset-widget.js` with the site's address filled in. The widget reads `widget.json`, which the build writes:
+four days of classes with short titles, about 6 KB. It shows the chosen class's next lectures and the rooms with no class now.
+It doesn't show bookings. Tests: `test/widget.test.mjs` runs the script against a fake Scriptable.
+
+## Communities and Chats tabs
+
+- **Communities:** a hand-kept list in `data/communities.json`. Add a line with `name`, `about` and `url`.
+- **Chats:** one channel for everyone and one per class, in Firestore. Only signed-in @iset.ge accounts can read or write, and any of
+  them can read every channel. `firestore.rules` enforces real names, 500 characters, and one message every 2 seconds. People can
+  delete their own messages and report others; the admin sees reported messages outlined in red and can delete any message.
+  Without a Firebase config the tab says chats aren't open yet. The code for both tabs is `web/social.js`.

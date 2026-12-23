@@ -1,0 +1,43 @@
+# Refresh the class schedule from ISET's Google Calendars every 30 minutes, 09:00–23:00 Tbilisi time (UTC+4),
+# and deploy to Firebase Hosting only when the classes changed, or the live copy is over 2 hours old.
+# Needs: repository variable SITE_URL (e.g. https://aiset.tech) and secret FIREBASE_SERVICE_ACCOUNT_AISET_APP (see docs/setup.md).
+name: Refresh schedule
+
+on:
+  schedule:
+    - cron: '0,30 5-18 * * *'   # 09:00–22:30 Tbilisi
+    - cron: '0 19 * * *'        # 23:00 Tbilisi
+  workflow_dispatch:            # "Run workflow" button, for a refresh on demand
+  push:
+    branches: [main]            # code changes deploy at once
+
+concurrency: { group: refresh, cancel-in-progress: false }
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --omit=dev --no-audit --no-fund   # the Firebase tools are only needed on a developer's computer
+      - run: npm run sync
+      - id: check
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            echo "deploy=$(node scripts/changed.mjs '${{ vars.SITE_URL }}')" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.check.outputs.deploy == 'true'
+        run: npm test
+      - if: steps.check.outputs.deploy == 'true'
+        run: node scripts/build.mjs
+      - if: steps.check.outputs.deploy == 'true'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_AISET_APP }}
+          projectId: aiset-app
+          channelId: live

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AISET widget for iPhone</title>
+<meta name="theme-color" content="#da291c">
+<link rel="icon" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0d0f);--ink:light-dark(#121214,#f2f2f0);--mute:light-dark(#5d5d63,#a5a5ad);--line:light-dark(#e3e3e6,#2a2a30);--card:light-dark(#f4f4f5,#18181c);--red:#da291c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:20px 18px 48px}
+a{color:inherit}
+.back{font-size:14px;color:var(--mute);text-decoration:none}
+h1{font-size:30px;line-height:1.1;margin:14px 0 6px;letter-spacing:-.02em}h1 b{color:var(--red)}
+.lead{color:var(--mute);margin:0 0 18px}
+.demo{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 22px}
+.w{background:var(--card);border-radius:22px;padding:14px 16px;width:300px;max-width:100%;font-size:13px;border:1px solid var(--line)}
+.w .h{display:flex;gap:6px;font-weight:800;margin-bottom:6px}.w .h i{font-style:normal;color:var(--red)}.w .h span:last-child{margin-left:auto;color:var(--mute);font-weight:400;font-size:11px}
+.w .m{color:var(--mute);font-size:11px}.w .t{font-weight:700}.w .f{color:#0b8a57;font-weight:700}.w .n{color:var(--red);font-weight:700;font-size:11px}
+ol{padding:0;margin:0;list-style:none;counter-reset:s}
+li{counter-increment:s;position:relative;padding:0 0 20px 44px}
+li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;display:grid;place-items:center}
+li h2{font-size:17px;margin:3px 0 4px}li p{margin:0 0 8px;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 20px;border-radius:999px;border:0;background:var(--red);color:#fff;font:inherit;font-weight:800;text-decoration:none;cursor:pointer}
+.btn.ghost{background:none;color:var(--ink);border:2px solid var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chips button{border:2px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+code{background:var(--card);border-radius:6px;padding:2px 6px;font-weight:700}
+.ok{color:#0b8a57;font-weight:700;margin-left:10px}
+textarea{width:100%;height:120px;margin-top:10px;font:12px ui-monospace,monospace;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px}
+.note{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">← Back to AISET</a>
+  <h1>A<b>ISET</b> on your Home Screen</h1>
+  <p class="lead">A widget with your class's next lectures and the rooms with no class right now. Updates by itself. Works on iPhone and iPad, Home Screen and Lock Screen.</p>
+
+  <div class="demo" aria-hidden="true">
+    <div class="w">
+      <div class="h"><i>AISET</i><span id="dc">BA29</span><span>today</span></div>
+      <div class="m"><span class="n">now · till 10:45</span> &nbsp;<b style="color:var(--ink)">5.2</b></div>
+      <div class="t">Political Science lecture</div>
+      <div class="m" style="margin-top:4px">18:00–20:00 &nbsp;<b style="color:var(--ink)">2.8</b></div>
+      <div class="t">Macro 1 recitation</div>
+      <div class="m" style="margin-top:8px"><b>No class now</b></div>
+      <div class="f">3.13 · 5.1 · 4.4 · Computer lab</div>
+    </div>
+  </div>
+
+  <ol>
+    <li>
+      <h2>Get Scriptable</h2>
+      <p>A free app that shows small scripts as widgets.</p>
+      <a class="btn ghost" href="https://apps.apple.com/app/scriptable/id1405459188" target="_blank" rel="noopener">Scriptable on the App Store</a>
+    </li>
+    <li>
+      <h2>Copy the AISET script</h2>
+      <p>Then open Scriptable, tap <b>+</b>, paste, and tap the title at the top to name it <code>AISET</code>. Tap <b>Done</b>.</p>
+      <button class="btn" id="copy">Copy script</button><span class="ok" id="ok" hidden>Copied</span>
+      <textarea id="src" readonly hidden aria-label="AISET widget script"></textarea>
+    </li>
+    <li>
+      <h2>Add the widget</h2>
+      <p>Touch and hold the Home Screen → <b>Edit</b> → <b>Add Widget</b> → <b>Scriptable</b> → pick a size → <b>Add Widget</b>.
+        The Lock Screen works too: Customize → Lock Screen → the widget area → Scriptable.</p>
+    </li>
+    <li>
+      <h2>Point it at AISET and your class</h2>
+      <p>Touch and hold the new widget → <b>Edit Widget</b>. Script: <b>AISET</b>. Parameter: your class (tap it to copy):</p>
+      <div class="chips" id="classes"></div>
+      <p>Leave the parameter empty to see only the free rooms. Tapping the widget opens AISET.</p>
+    </li>
+  </ol>
+  <p class="note">"No class now" means no lecture is scheduled there; someone may still have booked it in AISET. Check in the app before you settle in.</p>
+</div>
+<script>
+const origin = location.origin;
+let src = '';
+fetch('aiset-widget.js').then((r) => r.text()).then((t) => { src = t.replace('__SITE__', origin); document.getElementById('src').value = src; });
+document.getElementById('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(src); }
+  catch { const ta = document.getElementById('src'); ta.hidden = false; ta.focus(); ta.select(); document.execCommand('copy'); }
+  document.getElementById('ok').hidden = false;
+});
+fetch('widget.json').then((r) => r.json()).then((d) => {
+  const box = document.getElementById('classes');
+  const saved = (() => { try { return JSON.parse(localStorage.getItem('aiset.prog')); } catch { return null; } })();
+  const short = (c) => { const y = (String(c).match(/(\d{4})/) || [])[1]; if (!y) return c; return /^BA/i.test(c) ? 'BA' + y.slice(2) : /econ/i.test(c) ? 'MAE' + y.slice(2) : /fin/i.test(c) ? 'MAF' + y.slice(2) : c; };
+  const mine = saved && saved !== 'all' ? short(saved) : null;
+  box.innerHTML = d.classes.map((c) => `<button type="button" aria-pressed="${c === mine}">${c}</button>`).join('');
+  if (mine) document.getElementById('dc').textContent = mine;
+  box.addEventListener('click', async (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    for (const x of box.children) x.setAttribute('aria-pressed', x === b);
+    document.getElementById('dc').textContent = b.textContent;
+    try { await navigator.clipboard.writeText(b.textContent); } catch {}
+  });
+}).catch(() => {});
+</script>
+</body>
+</html>

@@ -19,6 +19,7 @@ export const ROOMS = [
 export const OPEN = 9 * 60;   // building hours used for booking
 export const CLOSE = 22 * 60 + 30;
 export const STEP = 30;
+export const MAX_BOOK = 240; // longest single booking, minutes (the database rules enforce the same)
 export const SOON = 60;       // "booked soon" window, minutes
 
 const NUMBERED = ['5.1', '5.2', '5.5', '5.8', '4.4', '3.13', '2.8', '2.2', '1.5'];
@@ -40,6 +41,17 @@ export function mapRoom(raw) {
   }
   return null;
 }
+
+// A short name for a location that isn't one of the rooms: '' when none was given.
+export function placeName(raw) {
+  const s = String(raw || '').replace(/\\,/g, ',').replace(/\s+/g, ' ').trim();
+  if (/^tba$/i.test(s)) return '';
+  if (/\btsu\b.*exam|exam\w* cent/i.test(s)) return 'TSU exam center';
+  return s;
+}
+
+// Is this event for the class? Joint sessions list the other classes in `also`.
+export const isFor = (e, cohort) => e.c === cohort || !!e.also?.includes(cohort);
 
 // Pull a lecturer / TA name off the end of a course title like "Micro 1 GR A - Lecturer Teimuraz Gogsadze".
 export function splitTitle(summary) {
@@ -95,9 +107,68 @@ export function roomStatus(room, now, events, bookings, filter = {}) {
   return { state: 'free', item: next || null };
 }
 
+// prog: 'all', a programme ('BA' / 'MA'), or a full cohort name such as 'BA class of 2029'.
 export function filterEvents(events, { prog } = {}) {
   if (!prog || prog === 'all') return events;
-  return events.filter((e) => e.p === prog);
+  if (prog === 'BA' || prog === 'MA') return events.filter((e) => e.p === prog);
+  return events.filter((e) => isFor(e, prog));
+}
+
+// Short chip label for a cohort: 'BA class of 2029' -> 'BA29', 'MA Economics 2028' -> 'MAE28', 'MA Finance 2027' -> 'MAF27'.
+export function cohortShort(c) {
+  const s = String(c || '');
+  const y = (s.match(/(\d{4})/) || [])[1];
+  if (!y) return s;
+  const yy = y.slice(2);
+  if (/^BA/i.test(s)) return 'BA' + yy;
+  if (/econ/i.test(s)) return 'MAE' + yy;
+  if (/fin/i.test(s)) return 'MAF' + yy;
+  return s;
+}
+
+// A cohort's classes on a date, in time order.
+export function cohortDay(events, cohort, date) {
+  return events.filter((e) => isFor(e, cohort) && e.d === date).sort((a, b) => a.s - b.s || a.e - b.e);
+}
+
+// Short course name for a room card: "Mathematics for Economists 1 GR. 2" -> "Math 1 lecture",
+// "Recitation in Microeconomics 1 Gr. 3" -> "Micro 1 recitation".
+export function shortTitle(title) {
+  let s = String(title || '').replace(/\s+/g, ' ').trim();
+  s = s.replace(/^joint\b\s*-?\s*/i, '').replace(/\s*\((?:elective|optional)\)/gi, '').replace(/\s+TA\s+[A-Z].*$/, '')
+    .replace(/\s*\b(?:gr|grp|group)\.?\s*\d*\s*(?:(?:and|&|-)\s*(?:gr\.?\s*)?\d+)?\.?(?=\s|$)/gi, '')
+    .replace(/[\s,.-]+$/, '').trim();
+  let kind = 'lecture';
+  const m = s.match(/^(make-up recitation|recitation|review session|review|seminar|tutorial|tutoring session|office hours?|lab|exam|midterm|final exam|consultation)s?\s+(?:in|for|on|of)\s+(.+)$/i);
+  if (m) { kind = m[1].toLowerCase().replace('review session', 'review').replace('tutoring session', 'tutoring').replace(/^office hours?$/, 'office hours'); s = m[2]; }
+  else if (/\b(recitation|review|seminar|tutorial|tutoring|exam|midterm|lab|consultation|lecture|meeting|session|office|holiday)\b/i.test(s)) kind = '';
+  s = s.replace(/\bmathematics\b/gi, 'Math').replace(/\bmicroeconomics\b/gi, 'Micro').replace(/\bmacroeconomics\b/gi, 'Macro')
+    .replace(/\bstatistics\b/gi, 'Stats').replace(/\bintroduction to\b/gi, 'Intro to').replace(/\s+for economists\b/gi, '').replace(/\s+/g, ' ').trim();
+  return kind ? `${s} ${kind}` : s;
+}
+
+// Join back-to-back sessions of the same class in the same room (09:00–09:45 + 10:00–10:45 -> 09:00–10:45).
+export function mergeSessions(list, gap = 15) {
+  const out = [];
+  for (const e of [...list].sort((a, b) => a.s - b.s || a.e - b.e)) {
+    const prev = out.find((x) => x.t === e.t && x.r === e.r && x.d === e.d && e.s >= x.e && e.s - x.e <= gap);
+    if (prev) prev.e = Math.max(prev.e, e.e); else out.push({ ...e });
+  }
+  return out;
+}
+
+// A cohort's day grouped by room: { '5.2': [merged sessions…], … }.
+export function cohortRooms(events, cohort, date) {
+  const out = {};
+  for (const e of mergeSessions(cohortDay(events, cohort, date))) (out[e.r] ||= []).push(e);
+  return out;
+}
+
+// Per room: the cohort's class going on at `now`, or its next one later that day (null if none left).
+export function cohortNext(events, cohort, now) {
+  const out = {};
+  for (const e of cohortDay(events, cohort, now.date)) if (e.e > now.min && !out[e.r]) out[e.r] = e;
+  return out;
 }
 
 // Validate a booking request. Returns an array of error strings (empty = OK).
@@ -111,6 +182,7 @@ export function validateBooking(req, { events, bookings, now }) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) { errs.push('Pick a date.'); return errs; }
   if (!Number.isInteger(start) || !Number.isInteger(end) || start % STEP || end % STEP) errs.push('Times must be on the half hour.');
   if (end <= start) errs.push('End must be after start.');
+  else if (end - start > MAX_BOOK) errs.push(`A booking can be at most ${MAX_BOOK / 60} hours. Make two if you need longer.`);
   if (start < OPEN || end > CLOSE) errs.push(`Bookings must be between ${toHHMM(OPEN)} and ${toHHMM(CLOSE)}.`);
   if (dowOf(date) === 0) errs.push('The building is closed on Sundays.');
   if (date < now.date || (date === now.date && start < now.min)) errs.push('That time has already passed.');

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mapRoom, splitTitle, validateBooking, roomStatus, freeGaps, findFree, parseQuery, overlaps, toMin, ROOMS, tbilisiNow, weekStart } from '../src/logic.js';
+import { mapRoom, splitTitle, validateBooking, roomStatus, freeGaps, findFree, parseQuery, overlaps, toMin, ROOMS, tbilisiNow, weekStart, cohortShort, cohortDay, cohortNext, filterEvents, shortTitle, mergeSessions, cohortRooms } from '../src/logic.js';
 
 test('room mapping: every spelling seen in ISET calendars', () => {
   const cases = {
@@ -108,4 +108,48 @@ test('Tbilisi clock is independent of the viewer zone', () => {
   assert.deepEqual(tbilisiNow(new Date('2026-12-14T20:30:00Z')), { date: '2026-12-15', min: 30, dow: 2 });
   assert.equal(weekStart('2026-12-17'), '2026-12-14');
   assert.equal(weekStart('2026-12-20'), '2026-12-14');
+});
+
+test('cohort chips: short labels, a cohort day, and each room\'s next class', () => {
+  assert.equal(cohortShort('BA class of 2029'), 'BA29');
+  assert.equal(cohortShort('MA Economics 2028'), 'MAE28');
+  assert.equal(cohortShort('MA Finance 2027'), 'MAF27');
+  const ev = [
+    { r: '5.2', d: '2026-12-15', s: 600, e: 675, t: 'Macro', c: 'BA class of 2029', p: 'BA' },
+    { r: '5.2', d: '2026-12-15', s: 1020, e: 1095, t: 'Micro', c: 'BA class of 2029', p: 'BA' },
+    { r: 'CH', d: '2026-12-15', s: 840, e: 915, t: 'Stats', c: 'BA class of 2029', p: 'BA' },
+    { r: '5.1', d: '2026-12-15', s: 840, e: 915, t: 'Other', c: 'BA class of 2030', p: 'BA' },
+  ];
+  assert.deepEqual(cohortDay(ev, 'BA class of 2029', '2026-12-15').map((e) => e.t), ['Macro', 'Stats', 'Micro']);
+  const next = cohortNext(ev, 'BA class of 2029', { date: '2026-12-15', min: 780 });
+  assert.equal(next['5.2'].t, 'Micro', 'past lecture skipped, later one shown');
+  assert.equal(next.CH.t, 'Stats');
+  assert.equal(next['5.1'], undefined, 'other cohorts ignored');
+  assert.equal(filterEvents(ev, { prog: 'BA class of 2030' }).length, 1);
+  assert.equal(filterEvents(ev, { prog: 'BA' }).length, 4);
+});
+
+test('short lecture names and per-room class lists', () => {
+  assert.equal(shortTitle('Mathematics for Economists 1 GR. 2'), 'Math 1 lecture');
+  assert.equal(shortTitle('Recitation in Microeconomics 1 Gr. 3'), 'Micro 1 recitation');
+  assert.equal(shortTitle('Recitation in Econometrics 1 Gr. 2'), 'Econometrics 1 recitation');
+  assert.equal(shortTitle('Political Science GR 1'), 'Political Science lecture');
+  assert.equal(shortTitle('Review session in Mathematics'), 'Math review');
+  const ev = [
+    { r: 'MMA', d: '2026-12-15', s: 540, e: 585, t: 'Math', c: 'X' },
+    { r: 'MMA', d: '2026-12-15', s: 600, e: 645, t: 'Math', c: 'X' },
+    { r: 'MMA', d: '2026-12-15', s: 900, e: 945, t: 'Stats', c: 'X' },
+    { r: '5.2', d: '2026-12-15', s: 600, e: 645, t: 'Math', c: 'X' },
+  ];
+  assert.deepEqual(mergeSessions(ev).map((e) => [e.r, e.s, e.e]), [['MMA', 540, 645], ['5.2', 600, 645], ['MMA', 900, 945]]);
+  const rooms = cohortRooms(ev, 'X', '2026-12-15');
+  assert.equal(rooms.MMA.length, 2); assert.equal(rooms['5.2'].length, 1);
+});
+
+test('bookings are capped at 4 hours, like the database rules', async () => {
+  const { validateBooking } = await import('../src/logic.js');
+  const base = { room: '3.13', date: '2026-12-21', name: 'Nino', email: 'nino@iset.ge', purpose: 'Study group' };
+  const ctx = { events: [], bookings: [], now: { date: '2026-12-16', min: 600 } };
+  assert.deepEqual(validateBooking({ ...base, start: 600, end: 840 }, ctx), []);
+  assert.match(validateBooking({ ...base, start: 600, end: 870 }, ctx).join(' '), /at most 4 hours/);
 });

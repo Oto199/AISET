@@ -4,10 +4,14 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "sync": "NODE_USE_ENV_PROXY=1 node scripts/sync.mjs",
-    "test": "node --test test/*.test.js",
+    "sync": "node scripts/sync.mjs",
+    "test": "node --test test/*.test.js test/widget.test.mjs",
     "build": "node scripts/build.mjs",
-    "serve": "node scripts/build.mjs && python3 -m http.server 8765 -d dist"
+    "serve": "node scripts/build.mjs && python3 -m http.server 8765 -d dist",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-aiset \"node --test test/rules.test.mjs\"",
+    "deploy": "node scripts/build.mjs && firebase deploy --only hosting",
+    "deploy:rules": "firebase deploy --only firestore:rules",
+    "emulators": "firebase emulators:start --only auth,firestore --project demo-aiset"
   },
   "keywords": [],
   "author": "",
@@ -15,5 +19,10 @@
   "dependencies": {
     "ical.js": "^2.2.1"
   },
-  "type": "module"
+  "type": "module",
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase": "^13.5.1",
+    "firebase-tools": "^15.40.0"
+  }
 }
