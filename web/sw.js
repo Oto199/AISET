@@ -2,7 +2,7 @@
 // VERSION is replaced by scripts/build.mjs with a hash of the site, so every deploy replaces the old cache.
 const VERSION = '__VERSION__';
 const CACHE = 'aiset-' + VERSION;
-const CORE = ['./', 'index.html', 'app.js', 'social.js', 'communities.json', 'i18n.js', 'logic.js', 'firebase.js', 'firebase-config.js', 'schedule.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/favicon-64.png'];
+const CORE = ['./', 'index.html', 'app.js', 'social.js', 'scenes.js', 'communities.json', 'i18n.js', 'logic.js', 'firebase.js', 'firebase-config.js', 'schedule.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/favicon-64.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));

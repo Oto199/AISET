@@ -2,6 +2,7 @@ import { ROOMS, OPEN, CLOSE, STEP, toHHMM, tbilisiNow, addDays, dowOf, weekStart
 import { t, applyI18n, fmtDate } from './i18n.js';
 import { firebaseConfig } from './firebase-config.js';
 import { setupSocial } from './social.js';
+import { libraryScene, adminScene, lobbyScene, studScene } from './scenes.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -187,8 +188,7 @@ function buildFloors() {
         <button class="room ${r.kind === 'hall' ? 'hall' : ''}${r.kind === 'lab' || r.kind === 'meeting' ? ' named' : ''}" id="room-${r.id.replace('.', '-')}" data-room="${r.id}">
           ${r.kind === 'lab' || r.kind === 'meeting' ? `<span class="no">${esc(G_ROOMS[r.id]?.[3] || r.name)}</span><span class="nm">${esc(r.id)}</span>` : `<span class="no">${esc(roomNo(r))}</span><span class="nm">${esc(r.kind === 'class' ? t('room') : r.name)}</span>`}
           <span class="st"><i></i><span></span></span>
-        </button>`).join('')}${f === 1 ? `<div class="door" aria-hidden="true">${esc(t('entrance'))}</div>` : ''}</div>
-      <div class="shaft" aria-hidden="true">${f === 5 ? '<div class="car" id="car"></div>' : ''}</div>
+        </button>`).join('')}</div>
     </div>`).join('');
   $('#lifts').innerHTML = fl.map((f) => `<button class="lift" data-f="${f}" aria-pressed="false" aria-label="${esc(t('floor' + f))}">${f}</button>`).join('');
   $('#lifts').dataset.label = t('floorL');
@@ -197,12 +197,13 @@ function buildFloors() {
 /* ---------------- guided view: the building drawn from the inside ---------------- */
 // Grid: column 1 floor badges, 2–13 main block (12 columns), 14 lift, 15–16 lower right wing (floors 1–3). Row 1 = floor 5.
 const G_ROOMS = {
-  '5.8': [1, 2, 4, 'Meeting room', '5.8'], '5.2': [1, 4, 7], '5.1': [1, 7, 10], '5.5': [1, 11, 14],
-  '4.4': [2, 11, 14], '3.13': [3, 16, 17], '2.2': [4, 15, 16, 'Computer lab', '2.2'], '2.8': [4, 16, 17],
+  '5.8': [1, 2, 5, 'Meeting room', '5.8'], '5.2': [1, 5, 8], '5.1': [1, 8, 11], '5.5': [1, 11, 14],
+  '4.4': [2, 11, 14], '3.13': [3, 15, 17], '2.2': [4, 15, 16, 'Computer lab', '2.2'], '2.8': [4, 16, 17],
   CH: [5, 2, 7, 'Conference hall', ''], MMA: [5, 7, 14, 'MZIA', 'Auditorium'], '1.5': [5, 16, 17],
 };
 const L = { cur: 2, target: 2, open: false, timer: null };
 
+const lobbyWords = () => ({ security: esc(t('pSecurity').toUpperCase()) });
 function buildGuided() {
   const at = (row, a, b) => `grid-row:${row};grid-column:${a}/${b}`;
   let h = '<div class="gface main"></div><div class="gface wing"></div><div class="gstreet"></div>';
@@ -212,18 +213,11 @@ function buildGuided() {
     h += `<button class="gbadge" data-gf="${f}" style="grid-row:${6 - f}" aria-label="${esc(t('floor' + f))}">${f}</button>`;
   }
   h += `<div class="gshaft" aria-hidden="true"><div class="gcar" id="gcar"><div class="cab"><i class="dl"></i><i class="dr"></i></div></div></div>`;
-  h += `<div class="gplace" style="${at(1, 10, 11)}"><span>${esc(t('pHall'))}</span></div>`;
-  h += `<div class="gplace" style="${at(2, 2, 11)}"><span>${esc(t('pLibrary'))}</span><div class="shelves">${'<div class="shelf"><i></i><i></i></div>'.repeat(4)}</div></div>`;
-  h += `<div class="gplace" style="${at(3, 2, 4)}"><span>${esc(t('pAdmin'))}</span><div class="gdoor"></div></div>`;
-  h += `<div class="gplace" style="${at(4, 2, 4)}"><span>${esc(t('pSecurity'))}</span><div class="booth"></div></div>`;
-  h += `<div class="gplace" style="${at(4, 4, 14)};margin-bottom:0"><span>${esc(t('pLobby'))}</span>
-    <svg class="gplant" viewBox="0 0 22 40" aria-hidden="true"><path d="M5 40 L7 24 L15 24 L17 40 Z" fill="#8a5a3e"/><ellipse cx="11" cy="15" rx="10" ry="12" fill="#6c9455"/><ellipse cx="8" cy="11" rx="4.5" ry="6" fill="#7ea866"/></svg>
-    <div class="gentry"><span>${esc(t('entrance'))}</span></div></div>`;
-  h += `<div class="gstud"><span>${esc(t('pStud'))}</span><svg viewBox="0 0 90 46" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-    <rect x="2" y="20" width="32" height="13" rx="5" fill="#625d59"/><rect x="2" y="29" width="32" height="12" rx="4" fill="#736d68"/><rect x="0" y="24" width="7" height="18" rx="3.5" fill="#5a5551"/>
-    <ellipse cx="42" cy="40" rx="8.5" ry="6" fill="#c9343c"/><ellipse cx="40" cy="37" rx="3.5" ry="1.8" fill="#dc5a5f"/>
-    <ellipse cx="70" cy="26" rx="14" ry="3.4" fill="#8a7a6a"/><rect x="68.8" y="27" width="2.5" height="18" rx="1.2" fill="#3a3a3a"/>
-    <g fill="#262626"><rect x="53" y="19" width="3.5" height="18" rx="1.7"/><rect x="53" y="33" width="9" height="3" rx="1.5"/><rect x="54" y="35" width="1.6" height="10" rx=".8"/><rect x="60" y="35" width="1.6" height="10" rx=".8"/><rect x="84" y="19" width="3.5" height="18" rx="1.7"/><rect x="79" y="33" width="9" height="3" rx="1.5"/><rect x="79.5" y="35" width="1.6" height="10" rx=".8"/><rect x="85.5" y="35" width="1.6" height="10" rx=".8"/></g></svg></div>`;
+  const place = (style, cls, scene, label = '') => `<div class="gplace ${cls}" style="${style}">${label && `<span>${esc(label)}</span>`}${scene}</div>`;
+  h += place(at(2, 2, 11), '', libraryScene(), t('pLibrary'));
+  h += place(at(3, 2, 14), '', adminScene(esc(t('pAdmin').toUpperCase())));
+  h += place(at(4, 2, 14), '', lobbyScene(lobbyWords()));
+  h += place(at(5, 15, 16), 'gstud', studScene(), t('pStud'));
   for (const r of ROOMS) {
     const g = G_ROOMS[r.id]; if (!g) continue;
     const [row, a, b, name = r.id, sub = ''] = g;
@@ -259,28 +253,27 @@ function setView(m) {
   for (const b of $('#viewsw').children) b.setAttribute('aria-pressed', b.dataset.v === S.vmode);
   $('#gwrap').classList.toggle('hidden', S.vmode !== 'guided');
   $('#stage').classList.toggle('hidden', S.vmode === 'guided');
-  if (S.vmode === 'guided') liftPlace(false); else placeCar();
+  if (S.vmode === 'guided') liftPlace(false);
 }
 
 /* ---------------- phone: one floor at a time ---------------- */
-// Same look as the guided building, but only the floor you ride the lift to. Places that can't be booked are small tiles.
+// Same look as the guided building, but only the floor you ride the lift to. Places that can't be booked are pictures.
 const M_FLOORS = {
-  5: { items: ['5.8', '5.2', '5.1', '5.5'], places: [['pHall', '']] },
-  4: { items: ['4.4'], places: [['pLibrary', 'shelves']] },
-  3: { items: ['3.13'], places: [['pAdmin', 'door']] },
-  2: { items: ['2.2', '2.8'], places: [['pLobby', 'entry'], ['pSecurity', 'booth']] },
-  1: { items: ['MMA', 'CH', '1.5'], places: [['pStud', 'stud']] },
+  5: { items: ['5.8', '5.2', '5.1', '5.5'] },
+  4: { items: ['4.4'], label: 'pLibrary', scene: () => libraryScene() },
+  3: { items: ['3.13'], scene: () => adminScene(esc(t('pAdmin').toUpperCase())) },
+  2: { items: ['2.2', '2.8'], scene: () => lobbyScene(lobbyWords()) },
+  1: { items: ['MMA', 'CH', '1.5'], label: 'pStud', scene: () => studScene() },
 };
 function buildMobile() {
-  const deco = { shelves: `<div class="shelves">${'<div class="shelf"><i></i><i></i></div>'.repeat(2)}</div>`, door: '<div class="gdoor"></div>', booth: '<div class="booth"></div>', entry: '<div class="mentry"></div>', stud: '<div class="msofa"><i></i><b></b></div>', '': '' };
   let nav = '', fl = '';
   for (const f of [5, 4, 3, 2, 1]) {
     nav += `<button class="mstop" data-mf="${f}" aria-pressed="false"><b>${f}</b><small></small></button>`;
-    const { items, places } = M_FLOORS[f];
+    const { items, label, scene } = M_FLOORS[f];
     fl += `<div class="mfloor hidden" data-mfl="${f}"><h3>${esc(t('floor' + f))}</h3><div class="mgrid">` +
       items.map((id) => { const g = G_ROOMS[id] || []; const [, , , name = id, sub = ''] = g;
         return `<button class="groom mroom" id="m-room-${id.replace('.', '-')}" data-room="${id}"><span class="no">${esc(name)}</span>${sub ? `<span class="nm">${esc(sub)}</span>` : ''}<span class="st"><i></i><span></span></span></button>`; }).join('') +
-      places.map(([k, d]) => `<div class="mplace"><span>${esc(t(k))}</span>${deco[d]}</div>`).join('') + '</div></div>';
+      (scene ? `<div class="mplace${f === 1 ? ' stud' : ''}">${label ? `<span>${esc(t(label))}</span>` : ''}${scene()}</div>` : '') + '</div></div>';
   }
   $('#gm').innerHTML = `<div class="mnav" role="group" aria-label="${esc(t('pLift'))}"><span class="mshaft"><i id="mcar"></i></span>${nav}</div><div class="mfloors">${fl}</div>`;
   showFloorM(S.mfloor);
@@ -530,16 +523,9 @@ function goFloor(f) {
   S.floor = f;
   document.querySelectorAll('.floor').forEach((el) => el.classList.toggle('on', +el.dataset.f === f));
   document.querySelectorAll('.lift').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.f === f));
-  placeCar();
   const el = $('#floor-' + f);
   el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
   el.querySelector('.room')?.focus({ preventScroll: true });
-}
-function placeCar() {
-  const car = $('#car'); if (!car) return;
-  const f5 = $('#floor-5'), tgt = $('#floor-' + (S.floor || 1));
-  car.style.setProperty('--fh', tgt.offsetHeight - 16 + 'px');
-  car.style.transform = `translateY(${tgt.offsetTop - f5.offsetTop + 8}px)`;
 }
 
 /* ---------------- toast ---------------- */
@@ -594,7 +580,6 @@ function bind() {
   $('#bstart').addEventListener('change', fillTimes);
   $('#bform').addEventListener('submit', submitBooking);
   window.addEventListener('hashchange', () => { const m = location.hash.match(/^#room-(.+)$/); if (m) { const id = m[1].replace('-', '.'); if (id !== S.room) openRoom(id); } });
-  const ro = new ResizeObserver(placeCar); ro.observe($('#floors'));
   new ResizeObserver(() => liftPlace(false)).observe($('#gb'));
   $('#gb').addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') liftFollow(e); });
   $('#gb').addEventListener('pointerdown', liftFollow);
@@ -644,7 +629,7 @@ async function loadSchedule() {
     const full = qc && (S.meta?.sources || []).map((x) => x.cohort).find((c) => cohortShort(c) === qc);
     if (full) { S.prog = full; ls.set('aiset.prog', full); buildCohorts(); }
     if (S.prog !== 'all' && isPhone()) pickCohort(S.prog);
-    render(); placeCar(); liftPlace(false);
+    render(); liftPlace(false);
     const m = location.hash.match(/^#room-(.+)$/); if (m) openRoom(m[1].replace('-', '.'));
   });
   connectStore();
