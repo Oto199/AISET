@@ -5,8 +5,8 @@ name: Refresh schedule
 
 on:
   schedule:
-    - cron: '0,30 5-18 * * *'   # 09:00–22:30 Tbilisi
-    - cron: '0 19 * * *'        # 23:00 Tbilisi
+    - cron: '7,37 5-18 * * *'   # 09:07–22:37 Tbilisi (GitHub delays or drops runs on the hour)
+    - cron: '7 19 * * *'        # 23:07 Tbilisi
   workflow_dispatch:            # "Run workflow" button, for a refresh on demand
   push:
     branches: [main]            # code changes deploy at once

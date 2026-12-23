@@ -1,4 +1,4 @@
-import { ROOMS, OPEN, CLOSE, STEP, toHHMM, tbilisiNow, addDays, dowOf, weekStart, itemsFor, roomStatus, validateBooking, freeGaps, findFree, parseQuery, overlaps, cohortShort, cohortDay, cohortRooms, shortTitle, mergeSessions } from './logic.js';
+import { ROOMS, OPEN, CLOSE, STEP, toHHMM, tbilisiNow, addDays, dowOf, weekStart, itemsFor, roomStatus, validateBooking, freeGaps, findFree, parseQuery, overlaps, cohortShort, cohortDay, cohortRooms, shortTitle, mergeSessions, examsAhead } from './logic.js';
 import { t, applyI18n, fmtDate } from './i18n.js';
 import { firebaseConfig } from './firebase-config.js';
 import { setupSocial } from './social.js';
@@ -227,7 +227,7 @@ function buildGuided() {
   for (const r of ROOMS) {
     const g = G_ROOMS[r.id]; if (!g) continue;
     const [row, a, b, name = r.id, sub = ''] = g;
-    h += `<button class="groom room-g" id="g-room-${r.id.replace('.', '-')}" data-room="${r.id}" style="${at(row, a, b)}">
+    h += `<button class="groom room-g" id="g-room-${r.id.replace('.', '-')}" data-room="${r.id}" style="${at(row, a, b)};--i:${6 - row}">
       <span class="no">${esc(name)}</span>${sub ? `<span class="nm">${esc(sub)}</span>` : ''}<span class="st"><i></i><span></span></span></button>`;
   }
   $('#gb').innerHTML = h;
@@ -286,6 +286,7 @@ function buildMobile() {
   showFloorM(S.mfloor);
 }
 function showFloorM(f) {
+  $('.mfloors')?.style.setProperty('--dir', f < S.mfloor ? 1 : -1);
   S.mfloor = f; ls.set('aiset.mfloor', f);
   document.querySelectorAll('.mfloor').forEach((x) => x.classList.toggle('hidden', +x.dataset.mfl !== f));
   document.querySelectorAll('.mstop').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.mf === f));
@@ -331,6 +332,23 @@ function renderCohortNote(v, rooms) {
   if (away.length) box.innerHTML = `<b>${esc(t('awayH', { c: cohortShort(S.prog) }))}</b>` + away.map((e) => `<span class="aw${e.e <= v.min ? ' past' : ''}">${esc(hm(e.s))}–${esc(hm(e.e))} ${esc(shortTitle(e.t))}${/holiday/i.test(e.t) ? '' : ` · ${esc(e.r || t('noRoom'))}`}</span>`).join('');
   else if (none) box.textContent = t('cohortNone', { c: cohortShort(S.prog), d: fmtDate(v.date, { weekday: 'short', day: 'numeric', month: 'short' }) });
 }
+// One line with the next exam; tapping it opens the rest. Counted from today, whatever day is being viewed.
+let examsHtml = '';
+function renderExams() {
+  const list = S.prog === 'all' ? [] : examsAhead([...S.events, ...(S.meta?.elsewhere || [])], S.prog, tbilisiNow());
+  const today = tbilisiNow().date;
+  const row = (e) => `<b>${esc(e.d === today ? t('today') : fmtDate(e.d, { weekday: 'short', day: 'numeric', month: 'short' }))}, ${esc(hm(e.s))}</b> ${esc(shortTitle(e.t))} · ${esc(ROOMS.some((r) => r.id === e.r) ? roomName(e.r) : e.r || t('noRoom'))}`;
+  const html = !list.length ? '' : `<summary><span><small>${esc(t('nextExam', { c: cohortShort(S.prog) }))}</small>${row(list[0])}</span>${list.length > 1 ? `<i>${esc(t('moreN', { n: list.length - 1 }))}</i>` : ''}</summary>` + list.slice(1).map((e) => `<p>${row(e)}</p>`).join('');
+  if (html === examsHtml) return;
+  examsHtml = html;
+  $('#exams').innerHTML = html;
+  $('#exams').open = false;
+  $('#exams').classList.toggle('hidden', !html);
+  $('#exams').classList.toggle('single', list.length < 2);
+}
+
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const pop = (el) => { if (!calm.matches) el.animate([{ scale: 0.94 }, { scale: 1.03, offset: 0.5 }, { scale: 1 }], { duration: 380, easing: 'ease-out' }); };
 
 function render() {
   if (!S.events) return;
@@ -345,6 +363,7 @@ function render() {
     const key = r.id.replace('.', '-');
     for (const [el, stxt, max] of [[document.getElementById('room-' + key), txt, 2], [document.getElementById('g-room-' + key), shortStatus(st, v), 2], [document.getElementById('m-room-' + key), shortStatus(st, v), 4]]) {
       if (!el) continue;
+      if (el.classList.contains('free') !== (cls === 'free') && /free|busy|soon/.test(el.className)) pop(el);
       el.classList.remove('busy', 'soon', 'free', 'dim', 'match');
       el.classList.add(cls);
       if (S.freeOnly && cls !== 'free') el.classList.add('dim');
@@ -360,6 +379,7 @@ function render() {
   }
   renderMobileNav(v, rooms);
   renderCohortNote(v, rooms);
+  renderExams();
   renderMine();
   if (S.room) renderPanel();
 }

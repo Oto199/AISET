@@ -5,6 +5,8 @@ export const firebaseConfig = {
   projectId: 'aiset-app',
   appId: '1:945025174956:web:2ff93a6af925a1a4253e09',
   apiKey: 'AIzaSyCquGWrw6c3t4BdSmJAMngfOq6AfKxC5Qg',
-  authDomain: 'aiset-app.firebaseapp.com',
+  // Sign-in must run on the site's own address, or Safari and Chrome block the redirect fallback.
+  // A new domain goes here only after its /__/auth/handler address is allowed in the Google sign-in client (docs/setup.md).
+  authDomain: globalThis.location?.hostname === 'aiset-app.web.app' ? 'aiset-app.web.app' : 'aiset-app.firebaseapp.com',
   messagingSenderId: '945025174956',
 };

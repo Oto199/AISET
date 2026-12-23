@@ -20,17 +20,13 @@ When a step says "send me", paste it into the chat and I'll do the rest.
 3. Wait until Firebase says **Connected** (minutes to a few hours). It issues the HTTPS certificate itself.
 4. **Authentication → Settings → Authorized domains → Add** `aiset.tech`, so Google sign-in works there.
 
-## 4. Auto-refresh every 30 minutes (≈10 min)
+## 4. Auto-refresh every 30 minutes (done 23 Dec 2026)
 
-1. Put this folder in a GitHub repository (private is fine) and push to `main`.
-2. Google Cloud console → <https://console.cloud.google.com/iam-admin/serviceaccounts?project=aiset-app> →
-   **Create service account** `aiset-deploy` → roles **Firebase Hosting Admin** and **API Keys Viewer** → Done →
-   open it → **Keys → Add key → JSON**. A file downloads.
-3. GitHub repository → **Settings → Secrets and variables → Actions**:
-   - **Secrets** → New: `FIREBASE_SERVICE_ACCOUNT` = the whole JSON file's contents. Then delete the downloaded file.
-   - **Variables** → New: `SITE_URL` = `https://aiset.tech` (or the `.web.app` address until the domain works).
-4. **Actions → Refresh schedule → Run workflow** once to check it. After that it runs by itself (`.github/workflows/refresh.yml`).
-5. Firebase console → **Hosting → ⋮ → Release storage settings** → keep **10** versions, so old releases don't pile up.
+- Private repository <https://github.com/Oto199/aiset>, workflow `.github/workflows/refresh.yml`. Every push to `main` also publishes the site.
+- The variable `SITE_URL` is `https://aiset-app.web.app`; change it when the .tech domain works.
+- The secret `FIREBASE_SERVICE_ACCOUNT_AISET_APP` was made by `npx firebase init hosting:github`. If it is ever lost, run that again:
+  answer `Oto199/aiset`, then No to everything else, and delete the `firebase-hosting-pull-request.yml` it adds.
+- Still to do once: Firebase console → **Hosting → ⋮ → Release storage settings** → keep **10** versions, so old releases don't pile up.
 
 Once the site is live, open `https://aiset.tech/widget.html` on an iPhone and follow it once yourself: the widget needs the live address.
 

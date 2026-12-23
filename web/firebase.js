@@ -24,7 +24,7 @@ export async function firestoreStore(config, { onUser, onData, onError }) {
     store.me = user?.uid || null;
     onUser(user);
   });
-  A.getRedirectResult(auth).catch((e) => console.warn(e));
+  A.getRedirectResult(auth).catch((e) => { console.warn(e); onError('signInFailed'); });
 
   // A booking counts only when every half hour it covers is locked by a slot that points back to it.
   function publish() {
@@ -77,9 +77,10 @@ export async function firestoreStore(config, { onUser, onData, onError }) {
       await batch.commit();
     },
     async signIn() {
+      const failed = (e) => { console.warn(e); onError(e.code === 'auth/unauthorized-domain' ? 'signInWrongSite' : 'signInFailed'); };
       try { await A.signInWithPopup(auth, provider); } catch (e) {
-        if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/cancelled-popup-request'].includes(e.code)) return A.signInWithRedirect(auth, provider);
-        if (e.code !== 'auth/popup-closed-by-user') { console.warn(e); onError('signInFailed'); }
+        if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment'].includes(e.code)) return A.signInWithRedirect(auth, provider).catch(failed);
+        if (!['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(e.code)) failed(e);
       }
     },
     signOut() { return A.signOut(auth); },

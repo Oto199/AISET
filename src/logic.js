@@ -131,6 +131,12 @@ export function cohortDay(events, cohort, date) {
   return events.filter((e) => isFor(e, cohort) && e.d === date).sort((a, b) => a.s - b.s || a.e - b.e);
 }
 
+// The class's exams that aren't over yet, soonest first. Review sessions for an exam don't count.
+export function examsAhead(events, cohort, now) {
+  return events.filter((e) => isFor(e, cohort) && /\b(exam|midterm|quiz)\b/i.test(e.t) && !/review|consultation|recitation/i.test(e.t)
+    && (e.d > now.date || (e.d === now.date && e.e > now.min))).sort((a, b) => a.d.localeCompare(b.d) || a.s - b.s);
+}
+
 // Short course name for a room card: "Mathematics for Economists 1 GR. 2" -> "Math 1 lecture",
 // "Recitation in Microeconomics 1 Gr. 3" -> "Micro 1 recitation".
 export function shortTitle(title) {
