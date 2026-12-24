@@ -596,8 +596,8 @@ async function loadSchedule() {
     const qc = (new URLSearchParams(location.search).get('class') || '').toUpperCase();
     const full = qc && (S.meta?.sources || []).map((x) => x.cohort).find((c) => cohortShort(c) === qc);
     if (full) pickClass(full);
-    // Someone who picked a class before the Schedule page existed keeps it.
-    else if (!S.meta?.sources?.some((x) => x.cohort === S.cls)) S.cls = S.prog === 'all' ? '' : S.prog;
+    // No class picked yet: the one chosen in Rooms, or BA29, so the Schedule never opens empty.
+    else if (!S.meta?.sources?.some((x) => x.cohort === S.cls)) S.cls = S.prog !== 'all' ? S.prog : (S.meta?.sources || []).map((x) => x.cohort).find((c) => cohortShort(c) === 'BA29') || '';
     render(); liftPlace(false);
     const m = location.hash.match(/^#room-(.+)$/); if (m) openRoom(m[1].replace('-', '.'));
   });
