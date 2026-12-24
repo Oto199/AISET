@@ -3,6 +3,7 @@ import { ROOMS, OPEN, CLOSE, examsAhead, shortTitle, mergeSessions, toHHMM, tbil
 import { t, fmtDate } from './i18n.js';
 import { setupWow } from './wow.js';
 import { setupTimetable } from './timetable.js';
+import { setupMatrix } from './matrix.js';
 
 const $ = (s) => document.querySelector(s);
 const inBuilding = (id) => ROOMS.some((r) => r.id === id);
@@ -90,7 +91,7 @@ export function setupPages({ S, esc, roomName, pickClass, examsHtml, bookRoom })
   }
 
   $('#hrot').dataset.rotate = t('heroWords');
-  const wow = setupWow($('#t-home')), timetable = setupTimetable({ S, esc, bookRoom });
+  const wow = setupWow($('#t-home')), timetable = setupTimetable({ S, esc, bookRoom }), matrix = setupMatrix({ S, esc });
   const pickHere = (c) => { week = null; $('#sdays').classList.remove('all'); pickClass(c); };
   const moreMenu = wow.menu($('#smore'), $('#smenu'), pickHere), allMenu = wow.menu($('#sclsb'), $('#sclsm'), pickHere); // phone, computer
   const classMenu = wow.menu($('#hclass'), $('#hclasses'), (c) => { week = null; pickClass(c); });
@@ -107,5 +108,5 @@ export function setupPages({ S, esc, roomName, pickClass, examsHtml, bookRoom })
     }
   }
 
-  return { render() { if (document.body.dataset.tab === 'home') renderHome(outlook()); else if (document.body.dataset.tab === 'schedule') renderSchedule(); else if (document.body.dataset.tab === 'timetable') timetable.render(); } };
+  return { render() { if (document.body.dataset.tab === 'home') renderHome(outlook()); else if (document.body.dataset.tab === 'schedule') renderSchedule(); else if (document.body.dataset.tab === 'timetable') timetable.render(); else if (document.body.dataset.tab === 'matrix') matrix.render(); } };
 }

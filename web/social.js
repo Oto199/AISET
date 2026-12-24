@@ -3,7 +3,7 @@ import { t, fmtDate } from './i18n.js';
 import { cohortShort } from './logic.js';
 
 const $ = (s) => document.querySelector(s);
-const TABS = ['schedule', 'timetable', 'home', 'rooms', 'chat', 'communities']; // the first one opens by default
+const TABS = ['schedule', 'timetable', 'matrix', 'home', 'rooms', 'chat', 'communities']; // the first one opens by default
 const SITES = { 'instagram.com': 'Instagram', 'facebook.com': 'Facebook', 'youtube.com': 'YouTube', 'linkedin.com': 'LinkedIn', 'x.com': 'X' };
 // Each community's picture as something that moves: the club's badge inside a turning ring of text, or its four aces dealt as a hand.
 const ART = {

@@ -499,6 +499,53 @@ button.sroom:hover{background:var(--ink);color:var(--bg)}.searlier,.smore,.sclsb
   .tt{position:relative}.ttrow:hover .ttl{background-color:color-mix(in srgb,var(--red) 6%,transparent)}.cross{position:absolute;top:0;z-index:1;pointer-events:none;background:color-mix(in srgb,var(--red) 11%,transparent)}.cross b{position:absolute;left:50%;translate:-50% 0;padding:3px 9px;border-radius:7px;background:var(--red);color:#fff;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}.cross[hidden]{display:none}
 }
 
+/* the teaching matrix (matrix.js): two questions, and the answer as a tree. Side by side by semester on a wide screen, one under another elsewhere */
+.mxmode{margin-bottom:14px}.mxmode button{flex:1 0 auto}
+.mxcard{position:relative;z-index:3;display:grid;gap:20px;padding:18px 16px;border-radius:var(--r);background:var(--card);margin-bottom:18px}
+.mxcard h3{margin:0;font-size:20px;line-height:1.15;font-weight:800;letter-spacing:-.01em}.mxq{display:grid;gap:10px;align-content:start}
+.mxsems{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}.mxsems button{height:46px;padding:0;border:2px solid var(--line);border-radius:10px;background:var(--bg);font-weight:800;font-size:18px;transition:background-color .2s,border-color .2s,transform .3s var(--spring)}.mxsems button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;transform:scale(1.08)}.mxsems button:active{transform:scale(.92)}
+.mxpick{position:relative}.mxpick svg{position:absolute;left:13px;top:13px;width:24px;height:24px;fill:none;stroke:var(--hot);stroke-width:2.2;stroke-linecap:round;pointer-events:none}.mxpick input{width:100%;height:50px;padding:0 14px 0 46px;border:2px solid var(--ink);border-radius:12px;background:var(--bg);font-size:17px;font-weight:600}.mxpick input::placeholder{color:var(--mute);opacity:1;font-weight:500}
+.mxopts{position:absolute;z-index:5;left:0;right:0;top:56px;max-height:min(330px,46vh);overflow-y:auto;overscroll-behavior:contain;margin:0;padding:6px;list-style:none;border:2px solid var(--ink);border-radius:12px;background:var(--bg);box-shadow:0 18px 40px -18px rgba(0,0,0,.5)}.mxopts[hidden]{display:none}
+.mxopts li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:6px 10px;border-radius:8px;line-height:1.2;cursor:pointer;animation:rise .25s calc(var(--r,0)*22ms) ease-out backwards}.mxopts small{flex:none;color:var(--mute);font-size:13px;font-weight:600}.mxopts li[data-n]:hover,.mxopts li[aria-selected=true]{background:var(--red);color:#fff}.mxopts li[data-n]:hover small,.mxopts li[aria-selected=true] small{color:#fff}.mxopts .none{color:var(--mute);cursor:default}
+.mxpills{display:flex;flex-wrap:wrap;gap:8px}.mxpills:empty{display:none}.mxpill{min-height:42px;padding:6px 14px;border:2px solid var(--line);border-radius:21px;background:var(--bg);font-weight:700;font-size:15px;line-height:1.15;text-align:left;transition:border-color .2s,transform .2s}.mxpill:hover{border-color:var(--red)}.mxpill:active{transform:scale(.95)}
+.mxpill.bad{display:inline-flex;align-items:center;gap:8px;background:var(--red);border-color:var(--red);color:#fff;animation:mxpop .4s var(--spring)}.mxpill i{font-style:normal;font-size:20px;line-height:1}.mxtry{margin:0 0 10px;color:var(--mute);font-size:15px;font-weight:600}
+@keyframes mxpop{from{scale:.5;opacity:0}}
+.mxres{display:flex;align-items:center;gap:18px;padding:16px;border-radius:12px;background:var(--bg);border:2px solid var(--free);transition:border-color .3s}.mxres.bad{border-color:var(--red)}.mxres p{margin:0}.mxres #mxsay{margin-top:4px;line-height:1.4}.mxbig{flex:none;display:grid;justify-items:center;font-weight:700;font-size:14px;line-height:1}.mxbig b{font-size:72px;line-height:.86;font-weight:900;letter-spacing:-.05em;color:var(--free);transition:color .3s}.bad .mxbig b,.bad #mxhead{color:var(--hot)}
+.mxgot{display:grid;gap:14px}.mxgot small{color:var(--mute);font-weight:600;font-size:14px}.mxgot h3{font-size:26px;line-height:1.08;font-weight:900;letter-spacing:-.02em}.mxgot .btn{justify-self:start}
+.mxn{display:flex;gap:26px}.mxn p{margin:0;display:flex;align-items:center;gap:9px;font-weight:600;font-size:15px;line-height:1.15}.mxn b{font-size:46px;line-height:1;font-weight:900;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.mxn .n b{color:var(--soon)}.mxn .b b{color:var(--hot)}
+.mxiff{margin:0;font-weight:600;line-height:1.4}.mxiff:empty{display:none}.mxiff.bad{color:var(--hot);font-weight:800}
+.mxkey{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 6px;padding:0;list-style:none;font-size:14px;font-weight:600;color:var(--mute)}.mxkey li{display:flex;align-items:center;gap:7px}.mxkey li::before{content:"";width:14px;height:14px;border-radius:4px;border:2px solid var(--k)}
+.mxmap{position:relative}#mxlines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:none;stroke-linecap:round}
+#mxlines .need{--k:var(--soon)}#mxlines .block{--k:var(--hot)}#mxlines .wire{stroke:var(--k);stroke-width:2;opacity:.5;stroke-dasharray:100}#mxlines .wire.grow{animation:mxgrow .5s calc(var(--w)*130ms - 60ms) ease-out backwards}
+#mxlines .beam{stroke:var(--k);stroke-width:3.5;stroke-dasharray:9 91;opacity:0;animation:mxbeam 2s calc(.5s + var(--w)*230ms) linear infinite;filter:drop-shadow(0 0 5px var(--k))}
+@keyframes mxgrow{from{stroke-dashoffset:100}}
+@keyframes mxbeam{0%{stroke-dashoffset:109;opacity:0}12%{opacity:1}55%{opacity:1}70%,to{stroke-dashoffset:9;opacity:0}}
+.mxsem[hidden]{display:none}.mxsem h3{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;font-size:17px;font-weight:800}.mxsem h3 small{color:var(--mute);font-size:14px;font-weight:600}.mxsem h3 em{margin-left:auto;font-style:normal;font-size:13px;font-weight:800;color:var(--hot);white-space:nowrap}.mxsem h3 em.hot{padding:1px 7px;border-radius:6px;background:var(--red);color:#fff}
+.mxsem.extra h3 b{color:var(--hot)}.mxsem{padding:12px 0 4px}
+.mxlist{display:flex;flex-wrap:wrap;gap:8px}
+.mxc{position:relative;isolation:isolate;overflow:hidden;flex:1 1 calc(50% - 8px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;min-height:50px;padding:8px 11px;border:2px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);text-align:left;line-height:1.2;transition:opacity .3s,border-color .3s,background-color .3s}
+.mxc b{max-width:100%;font-size:14.5px;font-weight:700;hyphens:auto;overflow-wrap:break-word}.mxc small,.mxm{font-size:12.5px;font-weight:600;color:var(--mute)}.mxm{color:var(--hot);font-weight:800}
+.mxc.kO{background:var(--card)}
+.mxc::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(150px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--red) 36%,transparent),transparent 74%)}.mxc.tap::before{opacity:1;transition-duration:.08s}
+.mxc.need{border-color:var(--soon)}.mxc.block{border-color:var(--hot)}
+.mxc.me{border-color:transparent;background:none;color:#fff;box-shadow:0 6px 26px -8px var(--red)}.mxc.me small,.mxc.me .mxm{color:#fff}
+.mxc.me::before{opacity:1;z-index:-2;inset:-150% -40%;background:conic-gradient(var(--red) 0 60%,#ffd9d4 78%,var(--red) 92%);animation:spin 3s linear infinite}.mxc.me::after{content:"";position:absolute;inset:1px;z-index:-1;border-radius:8px;background:var(--red)}
+.fresh .mxc{animation:comein .55s calc(var(--c,0)*55ms + var(--r,0)*45ms) var(--spring) backwards}
+.mxnote{color:var(--mute);font-size:14px;max-width:80ch;margin:18px 0 0}
+@media (max-width:720px){.mxmode{display:flex}.mxmode button{padding:0 6px;font-size:14.5px}}
+@media (min-width:721px) and (max-width:1299px){.mxmap .mxc{flex:0 1 calc(25% - 8px)}.mxcard{grid-template-columns:1fr 1fr;padding:22px}#mx-find{grid-template-columns:minmax(0,1fr)}.mxres{grid-column:1/-1}}
+@media (max-width:1299px){
+  .fold .mxsem{padding:12px 0 22px}.fold .mxlist{justify-content:center;gap:12px 10px}.mxmap.fold .mxc{flex:0 1 auto;max-width:calc(50% - 5px)}.fold .mxsem h3{margin-bottom:12px}.fold .mxsem h3 b{font-size:14px}.fold .mxsem h3>*{position:relative;z-index:1;background:var(--bg);border-radius:4px;box-shadow:0 0 0 3px var(--bg)}
+}
+@media (min-width:1300px){
+  .mxmode button{height:42px;padding:0 20px;font-size:16px}
+  .mxcard{gap:20px 40px;padding:24px 26px;align-items:start}#mx-plan{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.25fr)}#mx-find{grid-template-columns:minmax(300px,1fr) minmax(0,2.4fr);align-items:center}.mxres{align-self:stretch}.mxbig b{font-size:92px}
+  .mxgot{grid-template-columns:minmax(0,1.3fr) auto auto;gap:10px 40px;align-items:center}.mxgot h3{font-size:32px}.mxiff{grid-column:1/-1;font-size:17px}
+  .mxmap{display:grid;grid-template-columns:repeat(var(--n,8),minmax(0,1fr));gap:0 clamp(16px,1.7vw,34px)}.mxmap.fold{grid-template-columns:repeat(var(--n,1),minmax(0,250px));justify-content:center;gap:0 clamp(20px,4vw,84px);padding-top:8px}.fold .mxsem{display:flex;flex-direction:column}.fold .mxsem[hidden]{display:none}.fold .mxlist{flex:1;justify-content:center;gap:14px}
+  .mxsem{padding:0}.mxsem h3{flex-wrap:wrap;gap:0 7px;padding-bottom:7px;border-bottom:3px solid var(--line);min-height:56px;align-content:start;transition:border-color .3s}.mxsem.now h3{border-color:var(--red)}.mxsem h3 em{font-size:12.5px}
+  .mxlist{flex-direction:column;flex-wrap:nowrap;gap:9px}.mxc{flex:none;min-height:52px;padding:7px 10px;transform:perspective(600px) rotateX(calc(var(--rx,0)*12deg)) rotateY(calc(var(--ry,0)*14deg));transition:transform .2s ease-out,border-color .3s,background-color .3s}.mxc:hover::before{opacity:1}
+}
+
 /* very wide: the building keeps its size and the side column sits next to it */
 @media (min-width:1300px){
   #t-rooms{max-width:2020px;display:grid;grid-template-columns:1184px minmax(0,1fr);grid-template-rows:auto auto auto auto auto 1fr;column-gap:30px;align-items:start}#t-rooms h2{font-size:22px}
@@ -539,6 +586,7 @@ button.sroom:hover{background:var(--ink);color:var(--bg)}.searlier,.smore,.sclsb
   <div class="brand"><a class="logo" href="#home" data-tab="home" aria-label="AISET, home">A<b>ISET</b></a></div>
   <a href="./" data-tab="schedule"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="1"/><path d="M4 10h16M8 3v4M16 3v4M8 14h3M13 14h3"/></svg><span data-i18n="tabSchedule">Schedule</span></a>
   <a href="#timetable" data-tab="timetable"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 10h18M8 5v14M11 13h5M14 16h5"/></svg><span data-i18n="tabTimetable">Timetable</span></a>
+  <a href="#matrix" data-tab="matrix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h5v6H3zM16 3h5v6h-5zM16 15h5v6h-5zM8 12h4M16 6h-4v12h4"/></svg><span data-i18n="tabMatrix">Matrix</span></a>
   <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span data-i18n="tabHome">Home</span></a>
   <a href="#rooms" data-tab="rooms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h9v17M14 9h5v12M3 21h18M8 8h3M8 12h3M8 16h3"/></svg><span data-i18n="tabRooms">Rooms</span></a>
   <a href="#chat" data-tab="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-4 4v-4H4zM8 9h8M8 12h5"/></svg><span data-i18n="tabChat">Chats</span></a>
@@ -566,6 +614,24 @@ button.sroom:hover{background:var(--ink);color:var(--bg)}.searlier,.smore,.sclsb
   <div class="sbar"><button class="sq" id="ttprev" aria-label="Previous day">‹</button><b id="ttday"></b><button class="sq" id="ttnext" aria-label="Next day">›</button><button class="btn ghost hidden" id="ttnow" data-i18n="today">Today</button></div>
   <div class="ttkey"><span class="my" data-i18n="myClassL"></span><span class="ba">BA</span><span class="ma">MA</span><span class="bkd" data-i18n="bookingL"></span><small data-i18n="ttHint"></small></div>
   <div class="tt" id="tt" tabindex="0" aria-label="Timetable"><div id="ttgrid"></div></div>
+</main>
+
+<main class="wrap tabpage hidden" id="t-matrix">
+  <h2 data-i18n="mxH">Teaching matrix</h2>
+  <div class="seg mxmode" id="mxmode"><button type="button" data-v="plan" aria-pressed="true" data-i18n="mxPlan"></button><button type="button" data-v="find" aria-pressed="false" data-i18n="mxFind"></button><button type="button" data-v="all" aria-pressed="false" data-i18n="mxAll"></button></div>
+  <section class="mxcard" id="mx-plan">
+    <div class="mxq"><h3 data-i18n="mxQsem"></h3><div class="mxsems" id="mxsems"></div></div>
+    <div class="mxq"><h3 data-i18n="mxQfail"></h3><div class="mxpick"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="mxfailq" type="text" role="combobox" autocomplete="off" spellcheck="false" aria-expanded="false" aria-autocomplete="list" aria-controls="mxfailql" aria-label="What did you fail?" placeholder="Type a subject"><ul class="mxopts" id="mxfailql" role="listbox" aria-label="What did you fail?" hidden></ul></div><div class="mxpills" id="mxfailed"></div></div>
+    <div class="mxres" id="mxres" aria-live="polite"><p class="mxbig"><b id="mxyr"></b><span data-i18n="mxYears"></span></p><div><h3 id="mxhead"></h3><p id="mxsay"></p></div></div>
+  </section>
+  <section class="mxcard hidden" id="mx-find">
+    <div class="mxpick"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="mxfindq" type="text" role="combobox" autocomplete="off" spellcheck="false" aria-expanded="false" aria-autocomplete="list" aria-controls="mxfindql" aria-label="Search a subject" placeholder="Search a subject"><ul class="mxopts" id="mxfindql" role="listbox" aria-label="Search a subject" hidden></ul></div>
+    <div id="mxtopw"><p class="mxtry" data-i18n="mxTry"></p><div class="mxpills" id="mxtop"></div></div>
+    <div class="mxgot hidden" id="mxgot"><div><small id="mxinfo"></small><h3 id="mxname"></h3></div><div class="mxn"><p class="n"><b id="mxup"></b><span data-i18n="mxNeeds"></span></p><p class="b"><b id="mxdown"></b><span data-i18n="mxBlocks"></span></p></div><button type="button" class="btn red starb" id="mxwhat"></button><p class="mxiff" id="mxiff" aria-live="polite"></p></div>
+  </section>
+  <ul class="mxkey hidden" id="mxkey"><li style="--k:var(--soon)" data-i18n="mxL_need"></li><li style="--k:var(--hot)" data-i18n="mxL_block"></li></ul>
+  <div class="mxmap fold hidden" id="mxmap"><svg id="mxlines" aria-hidden="true"></svg></div>
+  <p class="mxnote" data-i18n="mxNote"></p>
 </main>
 
 <main class="tabpage hidden" id="t-home">

@@ -9,7 +9,18 @@ const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelect
 const wide = matchMedia('(min-width:1100px)'), still = matchMedia('(prefers-reduced-motion: reduce)');
 const ok = () => !still.matches, on = () => wide.matches && ok();
 const tab = () => document.body.dataset.tab;
-const MAGNETS = '#authbtn,#sexbtn,#sclsb,#chsignin,.comgo', SPOTS = '.sitem,.cday,.chgate,.com', G = 28;
+const MAGNETS = '#mxwhat,#authbtn,#sexbtn,#sclsb,#chsignin,.comgo', SPOTS = '.sitem,.cday,.chgate,.com,.mxc', G = 28;
+
+const CH = 'ABCDEFGHJKLMNPRSTUVWXYZ0123456789';
+export function decrypt(el) {
+  if (!ok()) return;
+  const text = el.textContent; let n = 0, last = text; clearInterval(el.fx);
+  el.fx = setInterval(() => {
+    if (el.textContent !== last) return clearInterval(el.fx); // redrawn meanwhile: leave the new text alone
+    n += 0.8; last = [...text].map((c, i) => (i < n || /[\s–,]/.test(c) ? c : CH[Math.floor(Math.random() * CH.length)])).join(''); el.textContent = last;
+    if (n >= text.length) clearInterval(el.fx);
+  }, 34);
+}
 
 export function setupFx() {
   /* squares: the page's grid lights up under the mouse, and here and there by itself */
@@ -49,16 +60,6 @@ export function setupFx() {
   glide(); fresh();
 
   /* decrypted text: a new week or day unscrambles into place */
-  const CH = 'ABCDEFGHJKLMNPRSTUVWXYZ0123456789';
-  function decrypt(el) {
-    if (!ok()) return;
-    const text = el.textContent; let n = 0, last = text; clearInterval(el.fx);
-    el.fx = setInterval(() => {
-      if (el.textContent !== last) return clearInterval(el.fx); // redrawn meanwhile: leave the new text alone
-      n += 0.8; last = [...text].map((c, i) => (i < n || /[\s–,]/.test(c) ? c : CH[Math.floor(Math.random() * CH.length)])).join(''); el.textContent = last;
-      if (n >= text.length) clearInterval(el.fx);
-    }, 34);
-  }
   document.addEventListener('click', (e) => {
     const b = e.target.closest?.('#sprev,#snext,#snow,#ttprev,#ttnext,#ttnow,#sclsm button,#sclasses button,#smenu button'); if (!b) return;
     fresh(); if (/^(s|tt)(prev|next|now)$/.test(b.id)) decrypt($(b.id.startsWith('tt') ? '#ttday' : '#sweek'));
@@ -107,5 +108,5 @@ export function setupFx() {
   $$('#stats b').forEach((b) => seen.observe(b));
 
   /* split titles */
-  for (const h of $$('.tabpage>h2:not(.vh)')) { const text = h.textContent; h.setAttribute('aria-label', text); h.innerHTML = `<span class="sw" aria-hidden="true">${[...text].map((c, i) => `<i style="--n:${i}">${c}</i>`).join('')}</span>`; }
+  for (const h of $$('.tabpage>h2:not(.vh)')) { const text = h.textContent; h.setAttribute('aria-label', text); h.innerHTML = `<span class="sw" aria-hidden="true">${[...text].map((c, i) => `<i style="--n:${i}">${c === ' ' ? '&nbsp;' : c}</i>`).join('')}</span>`; }
 }
