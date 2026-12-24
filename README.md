@@ -52,7 +52,7 @@ or another booking (back-to-back is fine).
 ```bash
 npm install
 npm run sync      # fetch live calendars from calendar.google.com (Windows, macOS, Linux); add -- --offline to reparse data/raw
-npm test          # unit tests: parser, room mapping, booking rules, search
+npm test          # unit tests: parser, room mapping, booking rules
 npm run serve     # build dist/ and serve on http://localhost:8765
 node test/e2e.cjs # end-to-end booking flow against the local server (Playwright)
 ```
@@ -76,7 +76,7 @@ All UI strings live in `web/i18n.js`. Add a `ka` block with the same keys and se
 
 ## Files
 
-- `src/logic.js` — rooms, mapping, status, validation, free-slot search, query parser (shared by page, sync and tests)
+- `src/logic.js` — rooms, mapping, status, validation (shared by page, sync and tests)
 - `scripts/sync.mjs` — calendar download and parsing; `scripts/build.mjs` — assembles `dist/`
 - `web/` — page, app script, strings
 - `test/` — unit tests and e2e

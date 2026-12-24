@@ -1,4 +1,4 @@
-import { ROOMS, OPEN, CLOSE, STEP, toHHMM, tbilisiNow, addDays, dowOf, weekStart, itemsFor, roomStatus, validateBooking, freeGaps, findFree, parseQuery, overlaps, cohortShort, cohortDay, cohortRooms, shortTitle, mergeSessions, examsAhead } from './logic.js';
+import { ROOMS, OPEN, CLOSE, STEP, toHHMM, tbilisiNow, addDays, dowOf, weekStart, itemsFor, roomStatus, validateBooking, freeGaps, overlaps, cohortShort, cohortDay, cohortRooms, shortTitle, mergeSessions, examsAhead } from './logic.js';
 import { t, applyI18n, fmtDate } from './i18n.js';
 import { firebaseConfig } from './firebase-config.js';
 import { setupSocial } from './social.js';
@@ -13,7 +13,7 @@ const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == nu
 const FLOOR_LABEL = { 5: 'Fifth floor', 4: 'Fourth floor', 3: 'Third floor', 2: 'Second floor', 1: 'Ground floor' };
 const S = {
   events: [], meta: null, bookings: [], me: null, store: null,
-  live: true, view: tbilisiNow(), prog: ls.get('aiset.prog', 'all'), cls: ls.get('aiset.class', ''), freeOnly: false, need: null, floor: null,
+  live: true, view: tbilisiNow(), prog: ls.get('aiset.prog', 'all'), cls: ls.get('aiset.class', ''), freeOnly: false, floor: null,
   room: null, pdate: null, pview: 'day',
   // 'guided' = the building drawn from the inside; 'simple' = the compact card view. Phones start on simple.
   vmode: ls.get('aiset.view', 'guided'),
@@ -107,7 +107,7 @@ function renderAuth() {
   const fb = S.store?.kind === 'firestore', u = fb ? S.store.user() : null;
   const btn = $('#authbtn');
   btn.classList.toggle('hidden', !fb);
-  btn.textContent = u ? `${u.name.split(' ')[0]} · ${t('signOut')}` : t('signIn');
+  btn.innerHTML = u ? `<span>${esc(u.name.split(' ')[0])} · </span>${esc(t('signOut'))}` : esc(t('signIn'));
   $('#bwho').classList.toggle('hidden', fb);
   $('#bas').classList.toggle('hidden', !fb);
   $('#bas').textContent = u ? t('bookingAs', { name: u.name, email: u.email }) : t('signInToBook');
@@ -275,7 +275,7 @@ function pickCohort(c) {
   S.prog = c; ls.set('aiset.prog', c);
   $('#cmenu').classList.add('hidden');
   buildCohorts();
-  if (S.need) runSearch($('#q').value); else render();
+  render();
 }
 // The class picked on the Schedule or Home page is remembered, and lights up in the building too.
 function pickClass(c) { S.cls = c; ls.set('aiset.class', c); pickCohort(c); }
@@ -312,7 +312,7 @@ function render() {
   if (!S.events) return;
   const v = nowView();
   const E = evs();
-  const freeSet = S.need ? new Set(findFree(S.need.date, S.need.start, S.need.dur, E, S.bookings).map((r) => r.id)) : null;
+
   const rooms = S.prog === 'all' ? {} : cohortRooms(S.events, S.prog, v.date);
   for (const r of ROOMS) {
     const st = roomStatus(r.id, v, E, S.bookings);
@@ -325,7 +325,6 @@ function render() {
       el.classList.remove('busy', 'soon', 'free', 'dim', 'match');
       el.classList.add(cls);
       if (S.freeOnly && cls !== 'free') el.classList.add('dim');
-      if (freeSet) el.classList.add(freeSet.has(r.id) ? 'match' : 'dim');
       el.querySelector('.st span').textContent = stxt;
       el.title = txt;
       const co = setCo(el, rooms[r.id], v, max);
@@ -374,7 +373,7 @@ function openRoom(id, date) {
   $('#berr').innerHTML = '';
   fillTimes();
   renderPanel();
-  if (S.need && S.need.date === S.pdate) setSlot(S.need.start, S.need.start + S.need.dur);
+
   history.replaceState(null, '', '#room-' + id.replace('.', '-'));
   setTimeout(() => $('#pclose').focus(), 50);
 }
@@ -476,20 +475,7 @@ async function cancelBooking(id, btn) {
   try { if (S.store.remove) await S.store.remove(id); else await S.store.save(mine.filter((x) => x.id !== id)); toast(t('cancelled')); } catch (e) { console.warn(e); toast(t('saveFailed')); }
 }
 
-/* ---------------- search / elevator ---------------- */
-function runSearch(q) {
-  const p = parseQuery(q, tbilisiNow());
-  const box = $('#found');
-  if (!p) { S.need = null; box.classList.remove('hidden'); box.innerHTML = `<span>${esc(t('searchHelp'))}</span><button class="x" data-clear>${esc(t('clear'))}</button>`; render(); return; }
-  S.need = p; S.live = false; S.view = { date: p.date, min: p.start, dow: dowOf(p.date) }; syncWhen();
-  const free = findFree(p.date, p.start, p.dur, evs(), S.bookings);
-  const head = t('searchHead', { when: `${fmtDate(p.date, { weekday: 'short', day: 'numeric', month: 'short' })} ${toHHMM(p.start)}–${toHHMM(p.start + p.dur)}` });
-  box.classList.remove('hidden');
-  box.innerHTML = `<b>${esc(head)}</b>${free.length ? free.map((r) => `<button class="chip" data-open="${esc(r.id)}" data-date="${p.date}">${esc(roomName(r.id))}</button>`).join('') : `<span>${esc(t('noneFree'))}</span>`}<button class="x" data-clear>${esc(t('clear'))}</button>`;
-  render();
-}
-function clearSearch() { S.need = null; $('#found').classList.add('hidden'); $('#q').value = ''; S.live = true; tick(); }
-
+/* ---------------- elevator ---------------- */
 function goFloor(f) {
   S.floor = f;
   document.querySelectorAll('.floor').forEach((el) => el.classList.toggle('on', +el.dataset.f === f));
@@ -512,7 +498,6 @@ function bind() {
     const op = e.target.closest('[data-open]'); if (op) return openRoom(op.dataset.open, op.dataset.date);
     const cn = e.target.closest('[data-cancel]'); if (cn) return cancelBooking(cn.dataset.cancel, cn);
     const lf = e.target.closest('.lift'); if (lf) return goFloor(+lf.dataset.f);
-    if (e.target.closest('[data-clear]')) return clearSearch();
     const gap = e.target.closest('[data-gap]');
     if (gap) { const [a, b] = gap.dataset.gap.split('-').map(Number); $('#bdate').value = S.pdate; setSlot(a, Math.min(b, a + 60)); $('#bname').value ? $('#bpurpose').focus() : $('#bname').focus(); $('#bform').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
     const col = e.target.closest('[data-day]'); if (col) { S.pdate = col.dataset.day; S.pview = 'day'; $('#bdate').value = S.pdate; return renderPanel(); }
@@ -528,8 +513,8 @@ function bind() {
   $('#freeonly').addEventListener('change', (e) => { S.freeOnly = e.target.checked; render(); });
   $('#vtime').addEventListener('input', (e) => { S.live = false; S.view = { ...S.view, date: $('#vdate').value || S.view.date, min: +e.target.value }; syncWhen(); render(); });
   $('#vdate').addEventListener('change', (e) => { if (!e.target.value) return; S.live = false; S.view = { date: e.target.value, min: +$('#vtime').value, dow: dowOf(e.target.value) }; syncWhen(); render(); });
-  $('#live').addEventListener('click', () => { S.live = true; S.need = null; $('#found').classList.add('hidden'); tick(); });
-  $('#search').addEventListener('submit', (e) => { e.preventDefault(); $('#tabs>a[data-tab=rooms]').click(); runSearch($('#q').value); });
+  $('#live').addEventListener('click', () => { S.live = true; tick(); });
+
   $('#pclose').addEventListener('click', closeRoom);
   $('#authbtn').addEventListener('click', () => { if (!S.store?.signIn) return; if (S.store.user()) S.store.signOut(); else S.store.signIn(); });
   $('#scrim').addEventListener('click', closeRoom);
@@ -591,6 +576,7 @@ async function loadSchedule() {
   pages = setupPages({ S, esc, roomName, pickClass, examsHtml, bookRoom });
   social = setupSocial({ S, esc, toast, onShow: () => pages.render() });
   setupFx();
+  setupTheme();
   loadSchedule().then(() => {
     buildCohorts();
     social.refresh();
@@ -609,6 +595,15 @@ async function loadSchedule() {
 }
 
 /* ---------------- installable app ---------------- */
+// Light unless this person chose dark; index.html applies the choice before the page draws.
+function setupTheme() {
+  const root = document.documentElement, b = $('#themebtn'), mark = () => b.setAttribute('aria-pressed', root.dataset.theme === 'dark');
+  b.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark'; root.dataset.theme = next; mark();
+    try { localStorage.setItem('aiset.theme', next); } catch { /* private mode: lasts until reload */ }
+  });
+  mark();
+}
 function setupInstall() {
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('sw.js').catch((e) => console.warn('service worker', e));
@@ -617,9 +612,10 @@ function setupInstall() {
   if (standalone) return;
   // Android / desktop Chrome and Edge: offer their own install dialog from a header button.
   let prompt = null;
-  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); prompt = e; $('#installbtn').classList.remove('hidden'); });
-  $('#installbtn').addEventListener('click', async () => { if (!prompt) return; prompt.prompt(); await prompt.userChoice; prompt = null; $('#installbtn').classList.add('hidden'); });
-  window.addEventListener('appinstalled', () => $('#installbtn').classList.add('hidden'));
+  const btns = document.querySelectorAll('[data-install]'), offer = (on) => btns.forEach((b) => b.classList.toggle('hidden', !on));
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); prompt = e; offer(true); });
+  btns.forEach((b) => b.addEventListener('click', async () => { if (!prompt) return; prompt.prompt(); await prompt.userChoice; prompt = null; offer(false); }));
+  window.addEventListener('appinstalled', () => offer(false));
   // iPhone / iPad Safari has no install dialog: a one-line hint, until dismissed.
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if (ios && !ls.get('aiset.iosHintDone', false)) $('#ioshint').classList.remove('hidden');

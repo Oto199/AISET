@@ -211,36 +211,6 @@ export function freeGaps(room, date, events, bookings, minLen = STEP) {
   return gaps.filter(([a, b]) => b - a >= minLen);
 }
 
-// Rooms free for [start, start+dur) on date.
-export function findFree(date, start, dur, events, bookings) {
-  const end = start + dur;
-  return ROOMS.filter((r) => !itemsFor(r.id, date, events, bookings).some((i) => overlaps(start, end, i.s, i.e)));
-}
-
-// Parse a search like "free room at 14:00 tue for 2h" / "thursday 10:30 90m". Returns {date,start,dur} or null.
-const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
-export function parseQuery(q, now) {
-  const s = String(q || '').toLowerCase();
-  let date = now.date;
-  const dm = s.match(/\b(sun|mon|tue|wed|thu|fri|sat)[a-z]*\b/);
-  if (/\btomorrow\b/.test(s)) date = addDays(now.date, 1);
-  else if (dm) { const want = DAYS.indexOf(dm[1]); date = addDays(now.date, (want - now.dow + 7) % 7); }
-  const iso = s.match(/\b(\d{4}-\d{2}-\d{2})\b/);
-  if (iso) date = iso[1];
-  const tm = s.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b(?!\s*(?:h|hr|hrs|hour|hours|m|min|mins|minutes)\b)/);
-  if (!tm) return null;
-  let h = +tm[1]; const mi = +(tm[2] || 0);
-  if (tm[3] === 'pm' && h < 12) h += 12;
-  if (tm[3] === 'am' && h === 12) h = 0;
-  if (!tm[3] && h < 8) h += 12;
-  let dur = 60;
-  const dh = s.match(/(\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hour|hours)\b/);
-  const dmn = s.match(/(\d+)\s*(?:m|min|mins|minutes)\b/);
-  if (dh) dur = Math.round(parseFloat(dh[1]) * 60);
-  else if (dmn) dur = +dmn[1];
-  return { date, start: h * 60 + mi, dur };
-}
-
 // Everything a class has on a date, in its building rooms and elsewhere (TSU, online, no room yet), in time order.
 export function classDay(data, cohort, date) {
   return mergeSessions(cohortDay([...(data?.events || []), ...(data?.elsewhere || [])], cohort, date));

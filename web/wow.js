@@ -6,9 +6,13 @@ import { lightTunnel } from './tunnel.js';
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const GLYPHS = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:.-&';
 
+// The page is drawn smaller on a computer (--z in index.html): mouse positions are in window pixels, styles in page pixels.
+export const zoom = () => +getComputedStyle(document.documentElement).getPropertyValue('--z') || 1;
+
 // Click spark: a small burst wherever you press.
 export function spark(x, y) {
-  const s = document.createElement('span'); s.className = 'spark'; s.style.cssText = `left:${x}px;top:${y}px`;
+  const z = zoom();
+  const s = document.createElement('span'); s.className = 'spark'; s.style.cssText = `left:${x / z}px;top:${y / z}px`;
   s.innerHTML = Array.from({ length: 8 }, (_, i) => `<i style="--a:${i * 45}deg"></i>`).join('');
   document.body.append(s); setTimeout(() => s.remove(), 520);
 }
@@ -112,9 +116,10 @@ export function setupWow(root) {
       glide.style.cssText = `width:${b.offsetWidth}px;height:${b.offsetHeight}px;transform:translate(${b.offsetLeft}px,${b.offsetTop}px)`;
     };
     const place = () => {
-      const r = btn.getBoundingClientRect(), w = Math.min(300, innerWidth - 24), below = innerHeight - r.bottom, up = below < 270 && r.top > below;
-      const left = Math.max(12, Math.min(r.left, innerWidth - w - 12));
-      box.style.left = `${left}px`; box.style.top = up ? 'auto' : `${r.bottom + 8}px`; box.style.bottom = up ? `${innerHeight - r.top + 8}px` : 'auto';
+      const z = zoom(), q = btn.getBoundingClientRect(), r = { left: q.left / z, top: q.top / z, bottom: q.bottom / z, width: q.width / z }, vw = innerWidth / z, vh = innerHeight / z;
+      const w = Math.min(300, vw - 24), below = vh - r.bottom, up = below < 270 && r.top > below;
+      const left = Math.max(12, Math.min(r.left, vw - w - 12));
+      box.style.left = `${left}px`; box.style.top = up ? 'auto' : `${r.bottom + 8}px`; box.style.bottom = up ? `${vh - r.top + 8}px` : 'auto';
       box.style.setProperty('--ox', `${r.left + r.width / 2 - left}px`); box.style.setProperty('--oy', up ? '100%' : '0%');
     };
     box.addEventListener('beforetoggle', (e) => { if (e.newState === 'open') place(); });

@@ -1,30 +1,30 @@
 // Effects for every page on a computer, in the style of React Bits (https://reactbits.dev; notice in react-bits-license.txt), written without React:
-// squares background, gliding menu pill, click spark, magnet buttons, spotlight and tilt cards, decrypted text, typed placeholder, crosshair,
+// squares background, gliding menu pill, click spark, magnet buttons, spotlight and tilt cards, decrypted text, crosshair,
 // count up, bubbles that move away from the mouse, and split titles. Phones get the light ones (entrances, tap glow and spark, decrypted text, count up);
 // the rest needs a mouse. Reduced motion gets none. Home has its own in wow.js.
-import { spark } from './wow.js';
+import { spark, zoom } from './wow.js';
 import { OPEN, CLOSE, STEP, toHHMM } from './logic.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const wide = matchMedia('(min-width:1100px)'), still = matchMedia('(prefers-reduced-motion: reduce)');
 const ok = () => !still.matches, on = () => wide.matches && ok();
 const tab = () => document.body.dataset.tab;
-const MAGNETS = '#authbtn,#sexbtn,#sclsb,#chsignin,#search .btn,.comgo', SPOTS = '.sitem,.cday,.chgate,.com', G = 28;
+const MAGNETS = '#authbtn,#sexbtn,#sclsb,#chsignin,.comgo', SPOTS = '.sitem,.cday,.chgate,.com', G = 28;
 
 export function setupFx() {
   /* squares: the page's grid lights up under the mouse, and here and there by itself */
   const cv = document.createElement('canvas'), cx = cv.getContext('2d'), cells = new Map();
   cv.className = 'squares'; cv.setAttribute('aria-hidden', 'true'); document.body.prepend(cv);
-  let raf = 0, idle = 0;
-  const size = () => { cv.width = innerWidth; cv.height = innerHeight; };
+  let raf = 0, idle = 0, z = 1;
+  const size = () => { z = zoom(); cv.width = innerWidth / z; cv.height = innerHeight / z; };
   size(); addEventListener('resize', size);
-  const light = (x, y, a) => { cells.set(`${Math.floor(x / G)},${Math.floor(y / G)}`, { t: performance.now(), a }); raf ||= requestAnimationFrame(paint); };
+  const light = (x, y, a) => { cells.set(`${Math.floor(x / z / G)},${Math.floor(y / z / G)}`, { t: performance.now(), a }); raf ||= requestAnimationFrame(paint); };
   function paint(now) {
     raf = 0; cx.clearRect(0, 0, cv.width, cv.height);
     for (const [k, c] of cells) {
       const p = (now - c.t) / 1100; if (p >= 1) { cells.delete(k); continue; }
       const [i, j] = k.split(',');
-      cx.fillStyle = `rgba(218,41,28,${c.a * (1 - p) ** 2})`; cx.fillRect(i * G + 1, j * G + 1 - scrollY, G - 1, G - 1);
+      cx.fillStyle = `rgba(218,41,28,${c.a * (1 - p) ** 2})`; cx.fillRect(i * G + 1, j * G + 1 - scrollY / z, G - 1, G - 1);
     }
     if (cells.size) raf = requestAnimationFrame(paint);
   }
@@ -81,7 +81,7 @@ export function setupFx() {
     const row = tab() === 'timetable' && at.dataset.ttrow ? at : null; cross.hidden = !row;
     if (row) {
       const r = row.getBoundingClientRect(), tt = $('#tt'), o = tt.getBoundingClientRect(), n = (CLOSE - OPEN) / STEP, i = Math.max(0, Math.min(n - 1, Math.floor(((x - r.left) / r.width) * n)));
-      cross.style.cssText = `left:${r.left - o.left - tt.clientLeft + tt.scrollLeft + (r.width / n) * i}px;width:${r.width / n}px;height:${$('#ttgrid').offsetHeight}px`; cross.firstChild.style.top = `${r.top - o.top + tt.scrollTop + 8}px`; cross.firstChild.textContent = toHHMM(OPEN + i * STEP);
+      cross.style.cssText = `left:${(r.left - o.left) / z - tt.clientLeft + tt.scrollLeft + (r.width / z / n) * i}px;width:${r.width / z / n}px;height:${$('#ttgrid').offsetHeight}px`; cross.firstChild.style.top = `${(r.top - o.top) / z + tt.scrollTop + 8}px`; cross.firstChild.textContent = toHHMM(OPEN + i * STEP);
     }
   }
   document.documentElement.addEventListener('pointerleave', () => { leave(); cross.hidden = true; $$(MAGNETS + ',#chinside li').forEach((m) => { m.style.translate = ''; }); });
@@ -97,14 +97,6 @@ export function setupFx() {
     const r = c.getBoundingClientRect(); c.style.setProperty('--mx', `${e.clientX - r.left}px`); c.style.setProperty('--my', `${e.clientY - r.top}px`);
     c.classList.add('tap'); setTimeout(() => c.classList.remove('tap'), 380);
   });
-
-  /* typed text: the search box types examples of what it understands */
-  const q = $('#q'), rest = q.placeholder, say = ['14:00 Fri for 2h', 'tomorrow 10:30 90 min', '3pm', 'Tue 12:00 for 1h']; let w = 0, k = 0, dir = 1, wait = 0;
-  setInterval(() => {
-    if (!ok() || !(wide.matches || tab() === 'rooms') || document.hidden || document.activeElement === q) { if (q.placeholder !== rest) { q.placeholder = rest; k = 0; dir = 1; } return; }
-    if (wait-- > 0) return; wait = 0; k += dir; q.placeholder = say[w].slice(0, k) + '|';
-    if (k >= say[w].length && dir > 0) { dir = -1; wait = 26; } else if (k <= 0 && dir < 0) { dir = 1; w = (w + 1) % say.length; wait = 5; }
-  }, 70);
 
   /* count up: the numbers beside the building */
   const seen = new IntersectionObserver((es) => { for (const { isIntersecting, target: b } of es) if (isIntersecting) {

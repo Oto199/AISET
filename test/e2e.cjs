@@ -34,9 +34,7 @@ const assert = require('node:assert/strict');
   // cancel (two-step)
   await p.click('[data-cancel]'); await p.click('[data-cancel]'); await p.waitForTimeout(200);
   assert.match(await p.textContent('#mine'), /No bookings yet/);
-  // search + elevator + keyboard open
-  await p.fill('#q', 'tue 12:00 for 2h'); await p.press('#q', 'Enter'); await p.waitForTimeout(200);
-  assert.ok((await p.$$('.room.match')).length > 0, 'search highlights rooms');
+  // elevator + keyboard open
   await p.click('.lift[data-f="3"]'); assert.equal(await p.getAttribute('.lift[data-f="3"]', 'aria-pressed'), 'true');
   await p.focus('.room[data-room="5.1"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
   assert.equal(await p.getAttribute('#panel', 'aria-hidden'), 'false');

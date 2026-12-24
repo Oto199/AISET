@@ -1,7 +1,7 @@
 // UI strings. To add Georgian, add a `ka` block with the same keys and set LANG = 'ka' (or read it from a toggle).
 const STR = {
   en: {
-    tbilisi: 'Tbilisi time', find: 'Find', all: 'All classes', live: 'Live', freeOnly: 'Only free rooms',
+    tbilisi: 'Tbilisi time', all: 'All classes', live: 'Live', freeOnly: 'Only free rooms',
     free: 'Free', soonL: 'Starts within the hour', busy: 'In use', myBookings: 'My bookings', whereFrom: 'Where the schedule comes from',
     today: 'Today', day: 'Day', week: 'Week', bookThis: 'Book this room', date: 'Date', from: 'From', to: 'To', name: 'Your name', email: 'Email',
     purpose: 'What is it for?', confirm: 'Book it',
@@ -16,7 +16,6 @@ const STR = {
     raceLost: 'Someone booked {room} at the same moment, just before you, so your booking was withdrawn.',
     dbError: 'Lost the connection to shared bookings.', connecting: 'Connecting to shared bookings…',
     localNote: '<b>Preview mode.</b> Bookings are saved in this browser only. Open AISET on claude.ai to share them with everyone.',
-    searchHelp: 'Try a time and a day, like “14:00 Tue for 2h” or “tomorrow 10:30 90 min”.', searchHead: 'Free {when}:', noneFree: 'No room is free then.', clear: 'Clear',
     synced: 'Schedule synced {when}', sample: 'sample data', stale: 'may be out of date', loadFailed: 'Could not load the schedule',
     sessions: 'class sessions loaded', calendars: 'ISET calendars',
     viewGuided: 'Guided', viewSimple: 'Simplified', viewL: 'View',
@@ -41,7 +40,7 @@ const STR = {
     chatSoon: 'Chats open as soon as @iset.ge sign-in is switched on.', chatLoading: 'Loading messages…', chatEmpty: 'No messages yet. Say hello.', chatFailed: 'Could not load the chat. Try again later.',
     chatPh: 'Write a message', chatSend: 'Send', chatDelete: 'Delete', chatReport: 'Report', chatSure: 'Sure?', chatReported: 'Reported to the admin', chatFlagged: 'Reported', chatSlow: 'Not sent. Wait a couple of seconds and try again.',
     chatNote: 'Your name is shown with each message, and everyone at ISET can read every chat.',
-    install: 'Install app', widgetLink: 'Add the widget too', widgetPage: 'AISET widget for iPhone and iPad →', iosInstall: 'Install AISET: tap Share, then “Add to Home Screen”.', dismiss: 'Dismiss',
+    install: 'Install app', installShort: 'Install', widgetLink: 'Add the widget too', widgetPage: 'AISET widget for iPhone and iPad →', iosInstall: 'Install AISET: tap Share, then “Add to Home Screen”.', dismiss: 'Dismiss',
     srcText:'Class times are read from ISET’s eight public class calendars (BA classes of 2027–2030, MA Economics and MA Finance) on iset.ge, from {from} to {to}, and combined with bookings made here. Pick your class to also see its exams at TSU and online sessions. If a class moves, the schedule updates at the next sync.',
   },
 };

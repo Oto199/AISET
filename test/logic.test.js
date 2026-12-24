@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mapRoom, splitTitle, validateBooking, roomStatus, freeGaps, findFree, parseQuery, overlaps, toMin, ROOMS, tbilisiNow, weekStart, cohortShort, cohortDay, cohortNext, filterEvents, shortTitle, mergeSessions, cohortRooms, classDay, openingWeek, isExam } from '../src/logic.js';
+import { mapRoom, splitTitle, validateBooking, roomStatus, freeGaps, overlaps, toMin, ROOMS, tbilisiNow, weekStart, cohortShort, cohortDay, cohortNext, filterEvents, shortTitle, mergeSessions, cohortRooms, classDay, openingWeek, isExam } from '../src/logic.js';
 
 test('room mapping: every spelling seen in ISET calendars', () => {
   const cases = {
@@ -88,20 +88,8 @@ test('room status: busy (through back-to-back classes), soon, free, booking-busy
   assert.equal(st('5.5', { prog: 'MA' }).state, 'free', 'MA filter hides BA classes');
 });
 
-test('free gaps and free-room search', () => {
+test('free gaps', () => {
   assert.deepEqual(freeGaps('5.5', '2026-12-14', events, bookings), [[540, 600], [705, 1350]]);
-  const free = findFree('2026-12-14', toMin('11:00'), 60, events, bookings).map((r) => r.id);
-  assert.ok(!free.includes('5.5') && !free.includes('CH') && !free.includes('4.4'));
-  assert.ok(free.includes('5.1') && free.includes('MMA'));
-});
-
-test('search query parsing', () => {
-  assert.deepEqual(parseQuery('free room at 14:00 Tue for 2h', now), { date: '2026-12-15', start: 840, dur: 120 });
-  assert.deepEqual(parseQuery('thursday 10:30 90 min', now), { date: '2026-12-17', start: 630, dur: 90 });
-  assert.deepEqual(parseQuery('3pm tomorrow', now), { date: '2026-12-15', start: 900, dur: 60 });
-  assert.deepEqual(parseQuery('at 2 for 1.5 hours', now), { date: '2026-12-14', start: 840, dur: 90 });
-  assert.deepEqual(parseQuery('mon 9', now), { date: '2026-12-14', start: 540, dur: 60 });
-  assert.equal(parseQuery('anything', now), null);
 });
 
 test('Tbilisi clock is independent of the viewer zone', () => {
