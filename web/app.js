@@ -139,7 +139,7 @@ function syncWhen() {
   $('#vtime').value = Math.min(1350, Math.max(540, v.min));
   $('#vtimeo').textContent = toHHMM(v.min);
   $('#live').setAttribute('aria-pressed', S.live);
-  $('#ftoggle span').textContent = `${fmtDate(v.date, { weekday: 'short', day: 'numeric', month: 'short' })} · ${toHHMM(v.min)}${S.live ? ' · ' + t('live') : ''}`;
+  $('#ftoggle span').textContent = S.live ? t('pickTime') : `${fmtDate(v.date, { weekday: 'short', day: 'numeric', month: 'short' })} · ${toHHMM(v.min)}`;
 }
 
 /* ---------------- rendering ---------------- */
@@ -205,7 +205,10 @@ const G_ROOMS = {
 const L = { cur: 2, target: 2, open: false, timer: null };
 
 const lobbyWords = () => ({ security: esc(t('pSecurity').toUpperCase()) });
+const phone = matchMedia('(max-width:720px)');
+phone.addEventListener('change', () => { buildGuided(); render(); });
 function buildGuided() {
+  const small = phone.matches;
   const at = (row, a, b) => `grid-row:${row};grid-column:${a}/${b}`;
   let h = '<div class="gface main"></div><div class="gface wing"></div><div class="gstreet"></div>';
   for (const f of [5, 4, 3, 2, 1]) {
@@ -215,13 +218,14 @@ function buildGuided() {
   }
   h += `<div class="gshaft" aria-hidden="true"><div class="gcar" id="gcar"><div class="cab"><i class="dl"></i><i class="dr"></i></div></div></div>`;
   const place = (style, cls, scene, label = '') => `<div class="gplace ${cls}" style="${style}">${label && `<span>${esc(label)}</span>`}${scene}</div>`;
-  h += place(at(2, 2, 11), '', libraryScene(), t('pLibrary'));
-  h += place(at(3, 2, 14), '', adminScene(esc(t('pAdmin').toUpperCase())));
-  h += place(at(4, 2, 14), '', lobbyScene(lobbyWords()));
-  h += place(at(5, 15, 16), 'gstud', studScene(), t('pStud'));
+  h += place(at(2, 2, 11), '', libraryScene(small), t('pLibrary'));
+  h += place(at(3, 2, 14), '', adminScene(esc(t('pAdmin').toUpperCase()), small));
+  h += place(at(4, 2, 14), '', lobbyScene(lobbyWords(), small));
+  h += place(at(5, 15, 16), 'gstud', studScene(small), t('pStud'));
   for (const r of ROOMS) {
     const g = G_ROOMS[r.id]; if (!g) continue;
-    const [row, a, b, name = r.id, sub = ''] = g;
+    let [row, a, b, name = r.id, sub = ''] = g;
+    if (small && sub === r.id) { name += ` ${sub}`; sub = ''; } // the number shares the name's last line, so the floor can be lower
     h += `<button class="groom room-g" id="g-room-${r.id.replace('.', '-')}" data-room="${r.id}" style="${at(row, a, b)};--i:${6 - row}">
       <span class="no">${esc(name)}</span>${sub ? `<span class="nm">${esc(sub)}</span>` : ''}<span class="st"><i></i><span></span></span></button>`;
   }
@@ -235,8 +239,10 @@ function liftPlace(animate, f = L.target, dur = 0.8) {
   const car = $('#gcar'), fl = gFloor(f), shaft = car?.parentElement;
   if (!car || !fl || !fl.offsetHeight) return;
   car.style.transition = animate ? `transform ${dur}s cubic-bezier(.5,0,.3,1)` : 'none';
-  car.style.height = fl.offsetHeight + 'px';
-  car.style.transform = `translateY(${fl.offsetTop - shaft.offsetTop}px)`;
+  // Floors differ in height; the cabin does not: it fits the lowest floor and stands on the floor it is at.
+  const h = Math.min(...[1, 2, 3, 4, 5].map((n) => gFloor(n).offsetHeight));
+  car.style.height = h + 'px';
+  car.style.transform = `translateY(${fl.offsetTop + fl.offsetHeight - h - shaft.offsetTop}px)`;
 }
 function liftDoors(open) { L.open = open; $('#gcar')?.classList.toggle('open', open); document.querySelectorAll('.gbadge').forEach((b) => b.classList.toggle('on', open && +b.dataset.gf === L.cur)); }
 function liftTo(f) {
@@ -513,6 +519,11 @@ function bind() {
   $('#freeonly').addEventListener('change', (e) => { S.freeOnly = e.target.checked; render(); });
   $('#vtime').addEventListener('input', (e) => { S.live = false; S.view = { ...S.view, date: $('#vdate').value || S.view.date, min: +e.target.value }; syncWhen(); render(); });
   $('#vdate').addEventListener('change', (e) => { if (!e.target.value) return; S.live = false; S.view = { date: e.target.value, min: +$('#vtime').value, dow: dowOf(e.target.value) }; syncWhen(); render(); });
+  // One day back or on, without the calendar; the building is closed on Sundays, so they are skipped.
+  for (const [id, n] of [['#vprev', -1], ['#vnext', 1]]) $(id).addEventListener('click', () => {
+    let d = addDays(S.view.date, n); if (dowOf(d) === 0) d = addDays(d, n);
+    S.live = false; S.view = { date: d, min: +$('#vtime').value, dow: dowOf(d) }; syncWhen(); render();
+  });
   $('#live').addEventListener('click', () => { S.live = true; tick(); });
 
   $('#pclose').addEventListener('click', closeRoom);

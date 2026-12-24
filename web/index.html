@@ -181,7 +181,7 @@ label.f input:focus,label.f select:focus{border-color:var(--ink)}
 .cmenu button{border:0;background:none;text-align:left;padding:9px 12px;border-radius:9px;font-size:15px;color:var(--mute)}
 .cmenu button b{color:var(--ink);margin-right:6px}
 .cmenu button:hover,.cmenu button[aria-pressed=true]{background:var(--card)}
-.ftoggle{display:none}
+.ftoggle,.vstep{display:none}
 .fbox{display:contents}
 .cday{padding:10px 16px;border-radius:var(--r);background:var(--card);color:var(--mute);font-size:14px;margin-bottom:10px}
 .exams{color:var(--ink)}.exams summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}.exams summary::-webkit-details-marker{display:none}.exams summary>span{flex:1}.exams small{display:block;color:var(--mute);font-size:13px}.exams i{flex:none;font-style:normal;font-weight:700;color:var(--hot)}.exams i::after{content:' ▾'}.exams[open] i::after{content:' ▴'}.exams.single summary{cursor:default}.exams p{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line)}
@@ -238,14 +238,15 @@ label.f input:focus,label.f select:focus{border-color:var(--ink)}
   .cwrap{order:1;width:100%}
   .seg.cohorts{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}
   .seg.cohorts button{flex:none;padding:0 12px}
+  .seg.cohorts{width:100%}.seg.cohorts button{flex:1 0 auto}@media (max-width:400px){.seg.cohorts button{padding:0 8px}}
   .cmenu{left:0;right:auto}
-  .ftoggle{display:inline-flex;align-items:center;gap:6px;order:2;height:40px;border:2px solid var(--line);border-radius:10px;background:none;padding:0 14px;font-weight:700;font-size:14px}
-  #viewsw{order:3;margin-left:auto}#viewsw button{padding:0 10px;font-size:14px}
-  .fbox{display:none}
+  .ftoggle{display:inline-flex;align-items:center;gap:6px;order:2;height:44px;border:2px solid var(--ink);border-radius:10px;background:none;padding:0 11px;font-weight:700;font-size:14px;white-space:nowrap}
+  .bar>.seg,.seg.cohorts{height:44px;box-sizing:border-box}#viewsw{order:3;margin-left:auto}#viewsw button{padding:0 8px;font-size:14px}
+  .fbox{display:none}.vstep{display:grid;place-items:center;height:40px;background:var(--bg)}.bar .when{width:100%;gap:10px 8px}#vdate{flex:1 0 calc(100% - 104px)}#vtime{flex:1}
   .bar.fopen .fbox{display:flex;flex-wrap:wrap;gap:10px 14px;order:4;width:100%;padding:12px;border-radius:14px;background:var(--card)}
   .bar.fopen .legend{margin-left:0}
-  .top{gap:8px 12px;padding-block:5px}.brand{font-size:27px}#tabs .brand{font-size:34px}body[data-tab=rooms] .top{padding-bottom:10px}
-  .authbtn span{display:none}.sqb{order:1;width:34px;height:34px;margin-left:auto}.authbtn{order:1;margin-left:0!important;height:34px;border-width:1.5px;font-size:14px;padding-inline:12px}.clock{order:2;flex-basis:100%}
+  .top{gap:8px 12px;padding-block:5px}.brand{font-size:27px}#tabs .brand{font-size:34px}
+  .authbtn span{display:none}.sqb{order:1;width:34px;height:34px;margin-left:auto}.authbtn{order:1;margin-left:0!important;height:34px;border-width:1.5px;font-size:14px;padding-inline:12px}.clock,#exams{display:none}
   .room.named .no{font-size:20px}
   .stage{padding-top:10px}
 }
@@ -262,7 +263,6 @@ label.f input:focus,label.f select:focus{border-color:var(--ink)}
   .roof{padding:16px}
   .panel{top:auto;height:92vh;width:100vw;border-radius:20px 20px 0 0;transform:translateY(102%)}
   .legend{margin-left:0}
-  .clock strong{font-size:22px}
   .ph h2{font-size:28px}.nav .date{flex-basis:100%;font-size:17px}.pbody{padding:14px 16px 30px}.ph{padding:16px}
 }
 /* communities, chats */
@@ -283,7 +283,7 @@ label.f input:focus,label.f select:focus{border-color:var(--ink)}
 .msg small{font-size:12px;color:var(--mute)}.msg small button{border:0;background:none;padding:4px 6px;color:var(--mute);font-size:12px;text-decoration:underline}
 .chform{display:flex;gap:8px}.chform input{flex:1;height:46px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);padding:0 18px;font-size:16px}.chform .btn{height:46px}
 @media (max-width:720px){
-  body:not([data-tab=rooms]) .clock{display:none}
+
   .tabpage{padding-block:16px 24px}
   .chlist{height:calc(100dvh/var(--z) - 300px);min-height:220px}
 }
@@ -496,16 +496,16 @@ button.sroom:hover{background:var(--ink);color:var(--bg)}.searlier,.smore,.sclsb
 
 /* the whole guided building on a phone: the same drawing, tighter */
 @media (max-width:720px){
-  .gwrap{padding:4px 0 24px}.gscroll{overflow:visible;padding:10px 0 4px;margin:0 -8px}
-  .gb{min-width:0;grid-template-columns:20px repeat(12,minmax(0,1fr)) 30px repeat(2,minmax(0,3.3fr));grid-template-rows:repeat(5,minmax(96px,auto)) 14px;row-gap:7px}
+  .gwrap{padding:4px 0 24px}.gscroll{overflow:visible;padding:10px 0 4px;margin:0 -11px 0 -14px}
+  .gb{min-width:0;grid-template-columns:19px repeat(12,minmax(0,1fr)) 48px repeat(2,minmax(0,3.4fr));grid-template-rows:repeat(5,minmax(72px,auto)) 14px;row-gap:7px}
   .gface{border-radius:12px;margin:-7px -4px -6px}.gface.wing{margin-left:-2px}.gstreet{margin:2px -4px 0}
   .gfl{border-radius:7px;box-shadow:inset 0 3px 0 #f5f5f0,inset 0 -5px 0 var(--tile)}
   .gbadge{width:17px;height:24px;border-radius:6px;font-size:12px;padding:0}
-  .gshaft{margin:0 2px;border-radius:7px}.gcar{left:3px;right:3px;border-radius:5px}.gcar .cab{inset:5px 4px 0}
+  .gshaft{margin:0 2px;border-radius:7px}.gcar{left:4px;right:4px;border-radius:6px}.gcar .cab{inset:5px 5px 0;border-radius:3px 3px 0 0}.gcar .cab::before{display:none}
   .gplace{font-size:11px;margin:3px 0 5px}.gplace>span{left:5px;top:2px}.gstud{margin:0 0 5px;border-radius:7px 7px 0 0}.gstud>span{top:5px}
-  .groom,.groom.room-g{margin:6px 2px 9px;padding:6px 4px 7px;border-radius:8px}
-  .groom .no,#g-room-5-8 .no{font-size:14px;letter-spacing:-.02em}#g-room-5-8 .no,#g-room-2-2 .no,#g-room-CH .no{font-size:11px;font-weight:700;letter-spacing:-.04em;line-height:1.1}#g-room-2-2 .no{font-size:10px}.groom .nm{font-size:11px}
-  .groom .st{font-size:11px;line-height:1.15;gap:0;padding-top:3px}.groom .st i{display:none}
+  .groom,.groom.room-g{margin:6px 1.5px 9px;padding:6px 2px 7px 4px;border-radius:8px}
+  .groom .no,#g-room-5-8 .no{font-size:14px;letter-spacing:-.02em}#g-room-5-8 .no,#g-room-2-2 .no,#g-room-CH .no{font-size:11px;font-weight:700;letter-spacing:-.04em;line-height:1.1}#g-room-5-8,#g-room-2-2{padding-inline:3px 1px}#g-room-5-8 .no{font-size:min(11px,2.75vw)}#g-room-2-2 .no{font-size:min(10.5px,2.7vw)}.groom .nm{font-size:11px}
+  .groom .st{font-size:min(11px,2.8vw);letter-spacing:-.035em;line-height:1.15;gap:0;padding-top:3px}.groom .st i{display:none}
   .groom .co{margin-top:3px;padding:2px 3px;font-size:11px;border-radius:5px}.groom .co b,.groom .co .cl.more{font-size:11px}.groom .co .cl{display:none}.groom .mine{top:auto;bottom:6px;right:3px;font-size:10px;padding:0 4px}
 }
 </style>
@@ -593,7 +593,7 @@ button.sroom:hover{background:var(--ink);color:var(--bg)}.searlier,.smore,.sclsb
     <button class="ftoggle" id="ftoggle" aria-expanded="false" aria-controls="fbox"><span>Now</span> ▾</button>
     <div class="fbox" id="fbox">
     <div class="when">
-      <input type="date" id="vdate" aria-label="Date to view">
+      <button class="sq vstep" id="vprev" type="button" aria-label="Previous day">‹</button><input type="date" id="vdate" aria-label="Date to view"><button class="sq vstep" id="vnext" type="button" aria-label="Next day">›</button>
       <input type="range" id="vtime" min="540" max="1350" step="15" aria-label="Time to view">
       <output id="vtimeo" for="vtime">--:--</output>
       <button class="live" id="live" aria-pressed="true"><i></i><span data-i18n="live">Live</span></button>

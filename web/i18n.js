@@ -1,7 +1,7 @@
 // UI strings. To add Georgian, add a `ka` block with the same keys and set LANG = 'ka' (or read it from a toggle).
 const STR = {
   en: {
-    tbilisi: 'Tbilisi time', all: 'All classes', live: 'Live', freeOnly: 'Only free rooms',
+    tbilisi: 'Tbilisi time', all: 'All classes', live: 'Live', pickTime: 'Choose time', freeOnly: 'Only free rooms',
     free: 'Free', soonL: 'Starts within the hour', busy: 'In use', myBookings: 'My bookings', whereFrom: 'Where the schedule comes from',
     today: 'Today', day: 'Day', week: 'Week', bookThis: 'Book this room', date: 'Date', from: 'From', to: 'To', name: 'Your name', email: 'Email',
     purpose: 'What is it for?', confirm: 'Book it',
