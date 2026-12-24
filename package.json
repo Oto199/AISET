@@ -1,7 +1,7 @@
 {
   "name": "aiset",
   "version": "1.0.0",
-  "description": "",
+  "description": "Class schedule, free rooms, booking and student chats for ISET in Tbilisi",
   "main": "index.js",
   "scripts": {
     "sync": "node scripts/sync.mjs",
@@ -14,8 +14,8 @@
     "emulators": "firebase emulators:start --only auth,firestore --project demo-aiset"
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": "Oto199 (https://github.com/Oto199)",
+  "license": "MIT",
   "dependencies": {
     "ical.js": "^2.2.1"
   },

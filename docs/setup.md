@@ -22,7 +22,7 @@ When a step says "send me", paste it into the chat and I'll do the rest.
 
 ## 4. Auto-refresh every 30 minutes
 
-- Private repository <https://github.com/Oto199/aiset>, workflow `.github/workflows/refresh.yml`. Every push to `main` also publishes the site.
+- Repository <https://github.com/Oto199/aiset>, workflow `.github/workflows/refresh.yml`. Every push to `main` also publishes the site.
 - GitHub's own timer never started a run, so the timer is a Google Apps Script: `scripts/refresh-timer.gs`. To set it up again:
   1. GitHub → Settings → Developer settings → Fine-grained tokens: only the `aiset` repository, **Actions: Read and write**, one year.
   2. <https://script.new>: paste the script. Project Settings → Script properties: add `GITHUB_KEY` with the token.

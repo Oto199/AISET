@@ -1,104 +1,216 @@
-# AISET — ISET rooms, live
+<div align="center">
 
-A room finder and booking app for the ISET building. The building is the interface: floors 5 → 1, each room a window that shows
-whether it is **free**, **in use**, or has something **starting within the hour**. Open a room to see its day or week timeline and book a free slot.
+<a href="https://aiset.tech"><img src="web/icons/share.jpg" alt="AISET: class schedule, free rooms and student chats, with a drawing of the ISET building" width="820"></a>
 
-Live: https://claude.ai/artifact/Bb67cnd1YkG79jMvZ6G462 (share it from its page on claude.ai).
+<h3>The ISET building, live in your browser.</h3>
 
-## Views and class chips
+<p>Class schedule, free rooms, booking and student chats for ISET in Tbilisi.<br>No framework, no bundler, no server to look after.</p>
 
-- **Guided** (default on wide screens): the building drawn from the inside — pale green corridors, the library, lobby, stud room, and a lift
-  that follows your cursor (or your tap) to the floor you point at. Bookable rooms are the white cards.
-- **On phones** the guided view shows one floor at a time: tap a lift stop (5–1, each with its count of free rooms) to ride there.
-  Date, time and filters sit behind one button so the screen stays calm.
-- **Simplified**: the compact card view with every floor at once.
-- **Class chips** (All classes, BA30, BA29, BA28, and More for BA27 and the MA classes): pick your class and each room card lists that
-  class's lectures there today, shortened ("Math 1 lecture 9:00–10:45"; past ones crossed out, the current one marked). On a phone the
-  lift rides to the floor of your next lecture, and floors with your lectures get a blue dot. Room status (free / in use) still counts
-  every class, so it stays right for booking.
+<p>
+<a href="https://aiset.tech"><img src="https://img.shields.io/badge/open-aiset.tech-DA291C?style=for-the-badge" alt="Open aiset.tech"></a>
+</p>
 
-The choice of view and class is remembered in the browser.
+<p>
+<a href="https://github.com/Oto199/aiset/actions/workflows/refresh.yml"><img src="https://github.com/Oto199/aiset/actions/workflows/refresh.yml/badge.svg" alt="Refresh and deploy status"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-2b2b2b" alt="MIT licence"></a>
+<img src="https://img.shields.io/badge/JavaScript-no%20framework-F7DF1E?logo=javascript&logoColor=black" alt="JavaScript, no framework">
+<img src="https://img.shields.io/badge/Firebase-Hosting%20%C2%B7%20Auth%20%C2%B7%20Firestore-DD2C00?logo=firebase&logoColor=white" alt="Firebase Hosting, Auth and Firestore">
+<img src="https://img.shields.io/badge/PWA-installable-5A0FC8?logo=pwa&logoColor=white" alt="Installable web app">
+</p>
 
-## Where the data comes from
+<p>
+<a href="#what-it-does">What it does</a> ·
+<a href="#screenshots">Screenshots</a> ·
+<a href="#how-it-works">How it works</a> ·
+<a href="#interesting-problems">Interesting problems</a> ·
+<a href="#run-it-locally">Run it</a> ·
+<a href="#licence">Licence</a>
+</p>
 
-ISET publishes class schedules as eight public Google Calendars embedded on iset.ge:
+</div>
 
-| Page | Calendars |
+## Why
+
+ISET publishes its timetable as eight separate Google Calendars. To find an empty room, you had to open all of them and compare.
+
+AISET puts them in one place and draws the answer: a cutaway of the real building, where each room shows whether it is **free**,
+**in use**, or has something **starting within the hour**.
+
+<table>
+<tr>
+<td width="46%"><img src="docs/images/lift.gif" alt="The lift moving between the five floors of the building on a phone"></td>
+<td>
+
+### The building is the interface
+
+Tap a floor and the lift rides there. Tap a white card to see that room's day and book a free slot.
+
+Pick your class and its lectures appear on the rooms they are in, while free and busy still counts everyone's classes.
+
+Every scene is hand-written SVG: the library, the administration, the lobby, the stud room, and a New Year tree.
+
+</td>
+</tr>
+</table>
+
+## What it does
+
+| | |
 |---|---|
-| iset.ge/bachelor-in-economics-class-schedule | BA classes of 2030, 2029, 2028, 2027 |
-| iset.ge/master-in-economics-class-schedule | MA Economics 2028, 2027 |
-| iset.ge/master-in-finance-schedule | MA Finance 2028, 2027 |
+| 📅 **Schedule** | Your class's week, with exams marked, including sessions outside the building |
+| 🗓️ **Timetable** | Every room against every hour of the day |
+| 🏛️ **Rooms** | The guided building, or a simplified card view, for any day and time |
+| ✅ **Booking** | Up to 4 hours, 09:00–22:30, with no double booking. Needs a verified `@iset.ge` Google account; looking around does not |
+| 💬 **Chats** | One channel for everyone and one per class, with reports and moderation |
+| 📱 **Installable** | Opens from the home screen and works offline with the last schedule it saw |
+| 🧩 **iPhone widget** | Your next classes and the free rooms on the Home or Lock Screen, through [Scriptable](https://scriptable.app) |
+| 🌗 **Light and dark** | Light by default, one button to switch. Animations respect *reduce motion* |
 
-`scripts/sync.mjs` downloads each calendar's public `.ics` feed from calendar.google.com, expands recurring events (weekly rules,
-skipped dates, moved and cancelled single sessions), maps the free-text location to a room, and writes `data/schedule.json`
-(3 weeks back to 6 months ahead). TSU exam-centre and online sessions are dropped. Locations it cannot place are listed in the
-file's `unmatched` field and printed (currently just "TBA" and "English Department 3.12").
+## Screenshots
 
-Room mapping assumptions: "Conference room" / "Coference room" is treated as the **Meeting Room (5.8)**, not the Conference Hall.
-Every spelling of Mzia Mikeladze/Mikheladze maps to the auditorium.
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/images/pc-rooms-dark.webp">
+<img src="docs/images/pc-rooms.webp" alt="The Rooms page on a computer: the building with five floors, the lift, and room cards">
+</picture>
 
-## Bookings
+<table>
+<tr>
+<td width="50%"><img src="docs/images/pc-home.webp" alt="Home page on a computer"></td>
+<td width="50%"><img src="docs/images/pc-timetable.webp" alt="Timetable page on a computer: rooms by hour"></td>
+</tr>
+<tr>
+<td align="center"><b>Home</b></td>
+<td align="center"><b>Timetable</b></td>
+</tr>
+</table>
 
-Stored in the artifact's own shared database, one record per person at `bookings/<userId>`. Everyone who can open the page sees all
-bookings; each person can add or cancel only their own (the page owner can tidy any). Names and emails entered in the form are visible
-to other users of the page. If two people book the same slot at the same instant, the earlier booking wins and the other is withdrawn
-automatically with a message. Opened outside claude.ai (e.g. local preview) the page keeps bookings in that browser only and says so.
+<table>
+<tr>
+<td width="25%"><img src="docs/images/m-schedule.webp" alt="Schedule on a phone"></td>
+<td width="25%"><img src="docs/images/m-rooms.webp" alt="Rooms on a phone"></td>
+<td width="25%"><img src="docs/images/m-home.webp" alt="Home on a phone"></td>
+<td width="25%"><img src="docs/images/m-communities.webp" alt="Communities on a phone"></td>
+</tr>
+<tr>
+<td align="center"><b>Schedule</b></td>
+<td align="center"><b>Rooms</b></td>
+<td align="center"><b>Home</b></td>
+<td align="center"><b>Communities</b></td>
+</tr>
+</table>
 
-Rules enforced (see `src/logic.js`, `validateBooking`): 09:00–22:30, 30-minute steps, not on Sundays, not in the past, no overlap with a class
-or another booking (back-to-back is fine).
+## How it works
 
-## Run locally
-
-```bash
-npm install
-npm run sync      # fetch live calendars from calendar.google.com (Windows, macOS, Linux); add -- --offline to reparse data/raw
-npm test          # unit tests: parser, room mapping, booking rules
-npm run serve     # build dist/ and serve on http://localhost:8765
-node test/e2e.cjs # end-to-end booking flow against the local server (Playwright)
+```mermaid
+flowchart TB
+  A["8 public ISET Google Calendars"] -->|.ics files| B
+  T["Timer: every 30 min, 09:00–23:30"] -->|starts| B
+  subgraph C["GitHub Actions"]
+    B["sync.mjs<br/>expand, clean,<br/>map to rooms"] --> D["schedule.json"] --> E["build.mjs<br/>static site<br/>and widget data"]
+  end
+  E -->|"when needed"| F["Firebase Hosting: aiset.tech"]
+  F --> G["Browser, installed app, iPhone widget"]
+  G <-->|"bookings and chats"| H[("Firestore,<br/>guarded by rules")]
 ```
 
-## Refresh the schedule
+- **The site is static.** Plain ES modules and one HTML page. The schedule is baked into a JSON file, so pages open fast and still work offline.
+- **There is no backend code.** The browser talks to Firestore directly, and [`firestore.rules`](firestore.rules) decides what is allowed.
+- **It keeps itself fresh.** The site is redeployed only when a class changes, or when the live copy is over two hours old.
 
-The page cannot reach Google from inside claude.ai, so the schedule is baked into `schedule.json`. To refresh:
+## Interesting problems
 
-1. `npm run sync && npm run build`
-2. Republish `dist/` to the same artifact (in Claude: "republish AISET from dist/"). The page shows "Schedule synced …" with the time,
-   and flags it as possibly out of date after 3 days.
+**No double booking, without a server.** A booking is written in one batch with a small "lock" document for each half hour it covers, named
+`room_date_start`. The rules let a lock be created but never overwritten, so if two people press *Book* at the same instant, the database
+accepts one and refuses the other.
 
-## Deploy elsewhere
+**Calendars written by people.** Room names arrive as free text, with several spellings of the same hall. The sync expands weekly rules,
+skipped dates, and moved or cancelled sessions, then maps each location to a real room. Anything it can't place is listed, not guessed.
 
-`dist/` is a static site (index.html, app.js, i18n.js, logic.js, schedule.json). Any static host works for viewing; shared bookings need the
-claude.ai artifact database, otherwise bookings stay per-browser. Replace the store in `web/app.js` (`dbStore`) to use another backend.
+**One clock.** Free and busy always follow Tbilisi time, whatever time zone the visitor's device is in.
 
-## Georgian
+**Updates that don't break the app.** The build stamps the service worker with a hash of the whole site. Page, scripts and schedule are
+fetched network-first, so an installed copy never mixes a new page with old scripts.
 
-All UI strings live in `web/i18n.js`. Add a `ka` block with the same keys and set `LANG`.
+**A widget you can test.** The iPhone widget runs in Scriptable, so its tests run the real script against a fake Scriptable, at different hours and sizes.
 
-## Files
+## Run it locally
 
-- `src/logic.js` — rooms, mapping, status, validation (shared by page, sync and tests)
-- `scripts/sync.mjs` — calendar download and parsing; `scripts/build.mjs` — assembles `dist/`
-- `web/` — page, app script, strings
-- `test/` — unit tests and e2e
+You need [Node.js](https://nodejs.org) 22 or newer, and Python 3 for the small local web server.
 
-## Sign-in, bookings and going live
+```bash
+git clone https://github.com/Oto199/aiset.git
+cd aiset
+npm install
+npm run sync     # download the current calendars
+npm run serve    # build, then open http://localhost:8765
+```
 
-Booking needs a verified @iset.ge Google account; anyone can look without signing in. Bookings are stored in Firestore, and
-`firestore.rules` enforces the account check, building hours, a 4-hour limit, and no double booking. The site is an installable web
-app, and a GitHub Action refreshes the schedule every 30 minutes, 09:00–23:00 Tbilisi time. Until `web/firebase-config.js` has a
-config, the page works as before, with bookings kept in the browser. To go live, follow [docs/setup.md](docs/setup.md).
+> [!WARNING]
+> A local copy uses the live database. To try booking or chat, run `npm run emulators` (needs Java 21 or newer) and open
+> `http://localhost:8765/?emulator`. For your own version, put your Firebase project in `web/firebase-config.js`.
 
-## iPhone widget
+### Tests
 
-`widget.html` explains how to add a Home Screen or Lock Screen widget with the free Scriptable app. The page copies
-`web/widget/aiset-widget.js` with the site's address filled in. The widget reads `widget.json`, which the build writes:
-four days of classes with short titles, about 6 KB. It shows the chosen class's next lectures and the rooms with no class now.
-It doesn't show bookings. Tests: `test/widget.test.mjs` runs the script against a fake Scriptable.
+```bash
+npm test             # 29 tests: calendar parsing, room mapping, booking rules, widget
+npm run test:rules   # 12 tests: who can read, book, cancel and chat (Firestore emulator, needs Java 21 or newer)
+```
 
-## Communities and Chats tabs
+`npm test` also runs before every deploy.
 
-- **Communities:** a hand-kept list in `data/communities.json`. Add a line with `name`, `about` and `url`.
-- **Chats:** one channel for everyone and one per class, in Firestore. Only signed-in @iset.ge accounts can read or write, and any of
-  them can read every channel. `firestore.rules` enforces real names, 500 characters, and one message every 2 seconds. People can
-  delete their own messages and report others; the admin sees reported messages outlined in red and can delete any message.
-  Without a Firebase config the tab says chats aren't open yet. The code for both tabs is `web/social.js`.
+<details>
+<summary><b>Project structure</b></summary>
+
+```text
+src/logic.js            rooms, room mapping, free or busy, booking checks (shared by the page, the sync and the tests)
+scripts/sync.mjs        downloads and parses the calendars
+scripts/build.mjs       puts the site together in dist/
+scripts/changed.mjs     decides whether a new deploy is needed
+scripts/refresh-timer.gs  the 30-minute timer, a Google Apps Script
+web/index.html          the page and its styles
+web/app.js              rooms, booking, lift
+web/scenes.js           the drawings inside the building
+web/pages.js            Schedule and Home
+web/timetable.js        Timetable
+web/social.js           Chats and Communities
+web/fx.js, wow.js, tunnel.js   visual effects
+web/i18n.js             all the words in the interface, ready for a Georgian version
+web/widget/             the iPhone widget and its install page
+firestore.rules         who can read and write what
+test/                   tests
+```
+
+</details>
+
+<details>
+<summary><b>Where the schedule comes from</b></summary>
+
+| Page on iset.ge | Calendars |
+|---|---|
+| [Bachelor in Economics](https://iset.ge/bachelor-in-economics-class-schedule) | BA classes of 2030, 2029, 2028, 2027 |
+| [Master in Economics](https://iset.ge/master-in-economics-class-schedule) | MA Economics 2028, 2027 |
+| [Master in Finance](https://iset.ge/master-in-finance-schedule) | MA Finance 2028, 2027 |
+
+The synced window runs from three weeks back to about six months ahead. "Conference room" is read as the Meeting Room (5.8), not the Conference Hall.
+
+</details>
+
+Setting up hosting, sign-in, the domain and the timer is described in [docs/setup.md](docs/setup.md).
+
+## Licence
+
+The code is under the [MIT licence](LICENSE), except for these parts:
+
+- **Visual effects** in `web/tunnel.js`, `web/wow.js` and `web/fx.js` are ported from or styled after [React Bits](https://reactbits.dev)
+  by David Haz and stay under its own terms, [MIT + Commons Clause](web/react-bits-license.txt). You can use them inside an app, but not
+  sell or share them as components.
+- **Names, logos and pictures** of ISET and the student communities belong to their owners. So does the class data in `data/`, which comes
+  from ISET's public calendars.
+
+---
+
+<div align="center">
+
+**Unofficial.** Made by an [ISETer](https://github.com/Oto199), not by the administration.
+
+</div>
