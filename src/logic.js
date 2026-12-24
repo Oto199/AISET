@@ -240,3 +240,15 @@ export function parseQuery(q, now) {
   else if (dmn) dur = +dmn[1];
   return { date, start: h * 60 + mi, dur };
 }
+
+// Everything a class has on a date, in its building rooms and elsewhere (TSU, online, no room yet), in time order.
+export function classDay(data, cohort, date) {
+  return mergeSessions(cohortDay([...(data?.events || []), ...(data?.elsewhere || [])], cohort, date));
+}
+// The Monday to open the schedule on: this week, or the next one when this week has nothing left.
+export function openingWeek(data, cohort, now) {
+  const w = weekStart(now.date);
+  for (let d = now.date; d < addDays(w, 7); d = addDays(d, 1)) if (classDay(data, cohort, d).some((e) => d > now.date || e.e > now.min)) return w;
+  return addDays(w, 7);
+}
+export const isExam = (title) => /\b(exam|midterm|quiz)\b/i.test(title) && !/review|consultation|recitation/i.test(title);

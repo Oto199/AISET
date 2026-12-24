@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mapRoom, splitTitle, validateBooking, roomStatus, freeGaps, findFree, parseQuery, overlaps, toMin, ROOMS, tbilisiNow, weekStart, cohortShort, cohortDay, cohortNext, filterEvents, shortTitle, mergeSessions, cohortRooms } from '../src/logic.js';
+import { mapRoom, splitTitle, validateBooking, roomStatus, freeGaps, findFree, parseQuery, overlaps, toMin, ROOMS, tbilisiNow, weekStart, cohortShort, cohortDay, cohortNext, filterEvents, shortTitle, mergeSessions, cohortRooms, classDay, openingWeek, isExam } from '../src/logic.js';
 
 test('room mapping: every spelling seen in ISET calendars', () => {
   const cases = {
@@ -152,4 +152,17 @@ test('bookings are capped at 4 hours, like the database rules', async () => {
   const ctx = { events: [], bookings: [], now: { date: '2026-12-16', min: 600 } };
   assert.deepEqual(validateBooking({ ...base, start: 600, end: 840 }, ctx), []);
   assert.match(validateBooking({ ...base, start: 600, end: 870 }, ctx).join(' '), /at most 4 hours/);
+});
+
+test('schedule page: a class day joins rooms and places elsewhere, in time order', () => {
+  const c = 'BA class of 2029', data = {
+    events: [{ r: '4.4', d: '2026-12-24', s: 720, e: 765, t: 'Accounting', c }, { r: '4.4', d: '2026-12-24', s: 765, e: 810, t: 'Accounting', c }, { r: '5.2', d: '2026-12-24', s: 600, e: 645, t: 'Other', c: 'BA class of 2030' }],
+    elsewhere: [{ r: 'TSU', d: '2026-12-24', s: 540, e: 600, t: 'Final Exam in Math', c }],
+  };
+  assert.deepEqual(classDay(data, c, '2026-12-24').map((e) => [e.r, e.s, e.e]), [['TSU', 540, 600], ['4.4', 720, 810]]);
+  assert.deepEqual(classDay(null, c, '2026-12-24'), []);
+  // Thu 24 Dec: this week while something is left, the next week once it is over.
+  assert.equal(openingWeek(data, c, { date: '2026-12-24', min: 800 }), '2026-12-21');
+  assert.equal(openingWeek(data, c, { date: '2026-12-24', min: 811 }), '2026-12-28');
+  assert.equal(isExam('Final Exam in Math'), true); assert.equal(isExam('Midterm Exam Review Session'), false);
 });

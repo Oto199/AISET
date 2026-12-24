@@ -1,31 +1,47 @@
-// The Communities and Chats tabs. Rooms stay in app.js; this file only needs a few helpers from it.
+// Switching between pages (with the menu), Communities and Chats.
 import { t, fmtDate } from './i18n.js';
 import { cohortShort } from './logic.js';
 
 const $ = (s) => document.querySelector(s);
-const TABS = ['rooms', 'communities', 'chat'];
-const ICON = { 'instagram.com': 'IG', 'facebook.com': 'f', 'youtube.com': '▶', 'linkedin.com': 'in', 'x.com': 'X' };
+const TABS = ['schedule', 'timetable', 'home', 'rooms', 'chat', 'communities']; // the first one opens by default
+const SITES = { 'instagram.com': 'Instagram', 'facebook.com': 'Facebook', 'youtube.com': 'YouTube', 'linkedin.com': 'LinkedIn', 'x.com': 'X' };
+// Each community's picture as something that moves: the club's badge inside a turning ring of text, or its four aces dealt as a hand.
+const ART = {
+  badge: (c) => `<svg class="ring" viewBox="0 0 100 100"><defs><path id="ringp" d="M50 50m-45.5 0a45.5 45.5 0 1 1 91 0a45.5 45.5 0 1 1-91 0"/></defs><text><textPath href="#ringp" textLength="283">${`${c.name} ✦ `.repeat(4)}</textPath></text></svg><img src="${c.pic}" alt="">`,
+  cards: () => `<div class="fan">${[['♠', 'I'], ['♦', 'S'], ['♣', 'E'], ['♥', 'T']].map(([s, l], i) => `<div class="pcard" style="--i:${i}"><u>A<br>${s}\uFE0E</u><b>${l}</b><u>A<br>${s}\uFE0E</u></div>`).join('')}</div>`,
+};
 
-export function setupSocial({ S, esc, toast }) {
-  let tab = 'rooms', comLoaded = false;
+export function setupSocial({ S, esc, toast, onShow }) {
+  let tab = TABS[0], comLoaded = false;
   let channel = 'all', stop = null, listening = '', msgs = null, reported = new Set(), failed = false;
 
   /* ---------------- tabs ---------------- */
-  const fromHash = () => { const h = location.hash.slice(1); return TABS.includes(h) ? h : 'rooms'; };
+  const fromHash = () => { const h = location.hash.slice(1); return TABS.includes(h) ? h : h.startsWith('room-') ? 'rooms' : TABS[0]; };
+  const url = (x = tab) => (x === TABS[0] ? location.pathname : '#' + x);
   function show(next) {
     tab = next;
     document.body.dataset.tab = tab;
     for (const x of TABS) $('#t-' + x).classList.toggle('hidden', x !== tab);
-    for (const b of document.querySelectorAll('#tabs a')) { if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
+    for (const b of document.querySelectorAll('#tabs>a')) { if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
     if (tab === 'communities' && !comLoaded) loadCommunities();
-    chat();
+    chat(); onShow();
   }
-  $('#tabs').addEventListener('click', (e) => {
-    const a = e.target.closest('a'); if (!a) return;
-    e.preventDefault();
-    if (a.dataset.tab !== tab) history.pushState(null, '', a.dataset.tab === 'rooms' ? location.pathname + location.search : '#' + a.dataset.tab);
+  // Links with data-tab, in the menu or on a page.
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-tab]'); if (!a) return;
+    e.preventDefault(); menu(false);
+    if (a.dataset.tab !== tab) history.pushState(null, '', url(a.dataset.tab));
     show(a.dataset.tab); scrollTo(0, 0);
   });
+  // The menu slides in on phones and small windows; on a wide screen it is always there.
+  function menu(open) {
+    if (open === document.body.classList.contains('menu')) return;
+    document.body.classList.toggle('menu', open); $('#burger').setAttribute('aria-expanded', open);
+    (open ? $('#tabs>a[aria-current]') : $('#burger')).focus({ preventScroll: true });
+  }
+  $('#burger').addEventListener('click', () => menu(!document.body.classList.contains('menu')));
+  $('#navscrim').addEventListener('click', () => menu(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menu(false); });
   window.addEventListener('hashchange', () => show(fromHash()));
   window.addEventListener('popstate', () => show(fromHash()));
 
@@ -33,8 +49,12 @@ export function setupSocial({ S, esc, toast }) {
   async function loadCommunities() {
     try {
       const r = await fetch('communities.json'); if (!r.ok) throw new Error(r.status);
-      $('#comlist').innerHTML = (await r.json()).items.filter((c) => /^https:\/\//.test(c.url)).map((c) => `<a class="ccard" href="${esc(c.url)}" target="_blank" rel="noopener">
-        <i aria-hidden="true">${esc(ICON[new URL(c.url).hostname.replace(/^www\./, '')] || '↗')}</i><span><b>${esc(c.name)}</b><small>${esc(c.about)}</small></span></a>`).join('');
+      $('#comlist').innerHTML = (await r.json()).items.filter((c) => /^https:\/\//.test(c.url)).map((c) => {
+        const u = new URL(c.url), site = SITES[u.hostname.replace(/^www\./, '')], safe = { name: esc(c.name), pic: esc(c.pic || '') };
+        return `<a class="com ${ART[c.art] ? c.art : 'plain'}" href="${esc(c.url)}" target="_blank" rel="noopener"><div class="comart" aria-hidden="true">${ART[c.art] ? ART[c.art](safe) : ''}</div>
+          ${c.pic ? `<img class="compic" src="${safe.pic}" alt="">` : ''}<div class="comt"><b>${safe.name}</b><span>${esc(c.about)}</span><small>${esc(site ? '@' + u.pathname.split('/')[1] : u.hostname)}</small></div>
+          <span class="comgo">${esc(site ? t('openOn', { site }) : t('open'))}</span></a>`;
+      }).join('');
       comLoaded = true;
     } catch (e) { console.warn(e); $('#comlist').innerHTML = `<p class="empty">${esc(t('comFailed'))}</p>`; }
   }
@@ -64,6 +84,7 @@ export function setupSocial({ S, esc, toast }) {
       msgs = null; $('#chlist').replaceChildren();
       $('#chgatetext').textContent = t(api() ? 'chatSignIn' : 'chatSoon');
       $('#chsignin').classList.toggle('hidden', !api());
+      $('#chinside').innerHTML = channels().map((c) => `<li>${esc(c === 'all' ? t('chatAll') : c)}</li>`).join('');
       return;
     }
     $('#chans').innerHTML = channels().map((c) => `<button data-c="${esc(c)}" aria-pressed="${c === channel}">${esc(c === 'all' ? t('chatAll') : c)}</button>`).join('');
@@ -105,5 +126,5 @@ export function setupSocial({ S, esc, toast }) {
   });
 
   show(fromHash());
-  return { refresh: chat };
+  return { refresh: chat, url };
 }

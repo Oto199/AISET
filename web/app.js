@@ -2,6 +2,8 @@ import { ROOMS, OPEN, CLOSE, STEP, toHHMM, tbilisiNow, addDays, dowOf, weekStart
 import { t, applyI18n, fmtDate } from './i18n.js';
 import { firebaseConfig } from './firebase-config.js';
 import { setupSocial } from './social.js';
+import { setupFx } from './fx.js';
+import { setupPages } from './pages.js';
 import { libraryScene, adminScene, lobbyScene, studScene } from './scenes.js';
 
 const $ = (s) => document.querySelector(s);
@@ -11,14 +13,14 @@ const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == nu
 const FLOOR_LABEL = { 5: 'Fifth floor', 4: 'Fourth floor', 3: 'Third floor', 2: 'Second floor', 1: 'Ground floor' };
 const S = {
   events: [], meta: null, bookings: [], me: null, store: null,
-  live: true, view: tbilisiNow(), prog: ls.get('aiset.prog', 'all'), freeOnly: false, need: null, floor: null,
+  live: true, view: tbilisiNow(), prog: ls.get('aiset.prog', 'all'), cls: ls.get('aiset.class', ''), freeOnly: false, need: null, floor: null,
   room: null, pdate: null, pview: 'day',
   // 'guided' = the building drawn from the inside; 'simple' = the compact card view. Phones start on simple.
   vmode: ls.get('aiset.view', 'guided'),
-  mfloor: ls.get('aiset.mfloor', 2), // phone: the floor the lift is on (2 = entrance)
 };
 
-let social = null; // the Communities and Chats tabs
+let social = null; // the page switcher, Communities and Chats
+let pages = null; // Schedule and Home
 
 /* ---------------- bookings store ---------------- */
 // Shared: artifact db, one document per person at bookings/<userId> = {items:[...]}.
@@ -128,7 +130,7 @@ function nowView() { return S.live ? tbilisiNow() : S.view; }
 function tick() {
   const n = tbilisiNow();
   $('#clk').textContent = toHHMM(n.min);
-  $('#clkd').textContent = `${fmtDate(n.date, { weekday: 'long' })} · ${t('tbilisi')}`;
+  $('#clkd').innerHTML = `${esc(fmtDate(n.date, { weekday: 'long' }))}<i> · </i>${esc(t('tbilisi'))}`;
   if (S.live) { S.view = n; syncWhen(); render(); }
 }
 function syncWhen() {
@@ -145,7 +147,6 @@ const roomName = (id) => { const r = ROOMS.find((x) => x.id === id); return r ? 
 const roomNo = (r) => (/^\d/.test(r.id) ? r.id : r.id === 'CH' ? 'CH' : 'MZIA');
 // Room status always counts every class (a room busy with any class is not free to book); the cohort chip adds that class's own lectures on top.
 const evs = () => S.events;
-const isPhone = () => matchMedia('(max-width:720px)').matches;
 const hm = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
 
 function shortStatus(st, v) {
@@ -256,44 +257,6 @@ function setView(m) {
   if (S.vmode === 'guided') liftPlace(false);
 }
 
-/* ---------------- phone: one floor at a time ---------------- */
-// Same look as the guided building, but only the floor you ride the lift to. Places that can't be booked are pictures.
-const M_FLOORS = {
-  5: { items: ['5.8', '5.2', '5.1', '5.5'] },
-  4: { items: ['4.4'], label: 'pLibrary', scene: () => libraryScene() },
-  3: { items: ['3.13'], scene: () => adminScene(esc(t('pAdmin').toUpperCase())) },
-  2: { items: ['2.2', '2.8'], scene: () => lobbyScene(lobbyWords()) },
-  1: { items: ['MMA', 'CH', '1.5'], label: 'pStud', scene: () => studScene() },
-};
-function buildMobile() {
-  let nav = '', fl = '';
-  for (const f of [5, 4, 3, 2, 1]) {
-    nav += `<button class="mstop" data-mf="${f}" aria-pressed="false"><b>${f}</b><small></small></button>`;
-    const { items, label, scene } = M_FLOORS[f];
-    fl += `<div class="mfloor hidden" data-mfl="${f}"><h3>${esc(t('floor' + f))}</h3><div class="mgrid">` +
-      items.map((id) => { const g = G_ROOMS[id] || []; const [, , , name = id, sub = ''] = g;
-        return `<button class="groom mroom" id="m-room-${id.replace('.', '-')}" data-room="${id}"><span class="no">${esc(name)}</span>${sub ? `<span class="nm">${esc(sub)}</span>` : ''}<span class="st"><i></i><span></span></span></button>`; }).join('') +
-      (scene ? `<div class="mplace${f === 1 ? ' stud' : ''}">${label ? `<span>${esc(t(label))}</span>` : ''}${scene()}</div>` : '') + '</div></div>';
-  }
-  $('#gm').innerHTML = `<div class="mnav" role="group" aria-label="${esc(t('pLift'))}"><span class="mshaft"><i id="mcar"></i></span>${nav}</div><div class="mfloors">${fl}</div>`;
-  showFloorM(S.mfloor);
-}
-function showFloorM(f) {
-  $('.mfloors')?.style.setProperty('--dir', f < S.mfloor ? 1 : -1);
-  S.mfloor = f; ls.set('aiset.mfloor', f);
-  document.querySelectorAll('.mfloor').forEach((x) => x.classList.toggle('hidden', +x.dataset.mfl !== f));
-  document.querySelectorAll('.mstop').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.mf === f));
-  const car = $('#mcar'); if (car) car.style.transform = `translateX(${(5 - f) * 100}%)`;
-}
-function renderMobileNav(v, rooms) {
-  for (const b of document.querySelectorAll('.mstop')) {
-    const f = +b.dataset.mf, ids = M_FLOORS[f].items;
-    const free = ids.filter((id) => document.getElementById('m-room-' + id.replace('.', '-'))?.classList.contains('free')).length;
-    b.querySelector('small').textContent = t('nFree', { n: free });
-    b.classList.toggle('mine', ids.some((id) => (rooms[id] || []).some((e) => e.e > v.min || e.d > v.date)));
-  }
-}
-
 /* ---------------- class chips ---------------- */
 // Newest three BA classes up front; everything else (BA27, MA Economics, MA Finance) behind "More".
 function buildCohorts() {
@@ -313,9 +276,9 @@ function pickCohort(c) {
   $('#cmenu').classList.add('hidden');
   buildCohorts();
   if (S.need) runSearch($('#q').value); else render();
-  // On a phone, ride to the floor of the class's next lecture.
-  if (c !== 'all' && isPhone()) { const v = nowView(); const next = cohortDay(S.events, c, v.date).find((e) => e.e > v.min); if (next) showFloorM(ROOMS.find((r) => r.id === next.r)?.floor || S.mfloor); }
 }
+// The class picked on the Schedule or Home page is remembered, and lights up in the building too.
+function pickClass(c) { S.cls = c; ls.set('aiset.class', c); pickCohort(c); }
 function renderCohortNote(v, rooms) {
   const box = $('#cday');
   const none = S.prog !== 'all' && !Object.keys(rooms).length;
@@ -326,18 +289,20 @@ function renderCohortNote(v, rooms) {
   else if (none) box.textContent = t('cohortNone', { c: cohortShort(S.prog), d: fmtDate(v.date, { weekday: 'short', day: 'numeric', month: 'short' }) });
 }
 // One line with the next exam; tapping it opens the rest. Counted from today, whatever day is being viewed.
-let examsHtml = '';
-function renderExams() {
-  const list = S.prog === 'all' ? [] : examsAhead([...S.events, ...(S.meta?.elsewhere || [])], S.prog, tbilisiNow());
+function examsHtml(cohort) {
+  const list = !cohort || cohort === 'all' ? [] : examsAhead([...S.events, ...(S.meta?.elsewhere || [])], cohort, tbilisiNow());
   const today = tbilisiNow().date;
   const row = (e) => `<b>${esc(e.d === today ? t('today') : fmtDate(e.d, { weekday: 'short', day: 'numeric', month: 'short' }))}, ${esc(hm(e.s))}</b> ${esc(shortTitle(e.t))} · ${esc(ROOMS.some((r) => r.id === e.r) ? roomName(e.r) : e.r || t('noRoom'))}`;
-  const html = !list.length ? '' : `<summary><span><small>${esc(t('nextExam', { c: cohortShort(S.prog) }))}</small>${row(list[0])}</span>${list.length > 1 ? `<i>${esc(t('moreN', { n: list.length - 1 }))}</i>` : ''}</summary>` + list.slice(1).map((e) => `<p>${row(e)}</p>`).join('');
-  if (html === examsHtml) return;
-  examsHtml = html;
+  return !list.length ? '' : `<summary><span><small>${esc(t('nextExam', { c: cohortShort(cohort) }))}</small>${row(list[0])}</span>${list.length > 1 ? `<i>${esc(t('moreN', { n: list.length - 1 }))}</i>` : ''}</summary>` + list.slice(1).map((e) => `<p>${row(e)}</p>`).join('');
+}
+let examsShown = '';
+function renderExams() {
+  const html = examsHtml(S.prog);
+  if (html === examsShown) return;
+  examsShown = html;
   $('#exams').innerHTML = html;
   $('#exams').open = false;
   $('#exams').classList.toggle('hidden', !html);
-  $('#exams').classList.toggle('single', list.length < 2);
 }
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -354,7 +319,7 @@ function render() {
     const { cls, txt } = statusText(st, v);
     const mineToday = S.bookings.some((b) => b.owner === S.me && b.room === r.id && b.date === v.date && b.end > v.min);
     const key = r.id.replace('.', '-');
-    for (const [el, stxt, max] of [[document.getElementById('room-' + key), txt, 2], [document.getElementById('g-room-' + key), shortStatus(st, v), 2], [document.getElementById('m-room-' + key), shortStatus(st, v), 4]]) {
+    for (const [el, stxt, max] of [[document.getElementById('room-' + key), txt, 2], [document.getElementById('g-room-' + key), shortStatus(st, v), 2]]) {
       if (!el) continue;
       if (el.classList.contains('free') !== (cls === 'free') && /free|busy|soon/.test(el.className)) pop(el);
       el.classList.remove('busy', 'soon', 'free', 'dim', 'match');
@@ -370,7 +335,7 @@ function render() {
       el.setAttribute('aria-label', `${roomName(r.id)}, ${t('floorN', { n: r.floor })}. ${txt}${co ? `. ${cohortShort(S.prog)}: ${co}` : ''}`);
     }
   }
-  renderMobileNav(v, rooms);
+  pages?.render();
   renderCohortNote(v, rooms);
   renderExams();
   renderMine();
@@ -413,11 +378,17 @@ function openRoom(id, date) {
   history.replaceState(null, '', '#room-' + id.replace('.', '-'));
   setTimeout(() => $('#pclose').focus(), 50);
 }
+// Open a room straight at its booking form, at a start time if one was picked.
+function bookRoom(id, date, start) {
+  openRoom(id, date);
+  if (start != null) setSlot(start, start + 60);
+  $('#bform').scrollIntoView({ block: 'nearest' });
+}
 function closeRoom() {
   S.room = null;
   $('#panel').classList.remove('open'); $('#scrim').classList.remove('open');
   $('#panel').setAttribute('aria-hidden', 'true');
-  history.replaceState(null, '', location.pathname + location.search);
+  history.replaceState(null, '', social.url());
   lastFocus?.focus?.();
 }
 
@@ -536,7 +507,6 @@ function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList
 function bind() {
   document.addEventListener('click', (e) => {
     const room = e.target.closest('.room, .groom'); if (room) return openRoom(room.dataset.room);
-    const ms = e.target.closest('[data-mf]'); if (ms) return showFloorM(+ms.dataset.mf);
     const gb = e.target.closest('[data-gf]'); if (gb) return liftTo(+gb.dataset.gf);
     const vw = e.target.closest('#viewsw button'); if (vw) return setView(vw.dataset.v);
     const op = e.target.closest('[data-open]'); if (op) return openRoom(op.dataset.open, op.dataset.date);
@@ -559,7 +529,7 @@ function bind() {
   $('#vtime').addEventListener('input', (e) => { S.live = false; S.view = { ...S.view, date: $('#vdate').value || S.view.date, min: +e.target.value }; syncWhen(); render(); });
   $('#vdate').addEventListener('change', (e) => { if (!e.target.value) return; S.live = false; S.view = { date: e.target.value, min: +$('#vtime').value, dow: dowOf(e.target.value) }; syncWhen(); render(); });
   $('#live').addEventListener('click', () => { S.live = true; S.need = null; $('#found').classList.add('hidden'); tick(); });
-  $('#search').addEventListener('submit', (e) => { e.preventDefault(); runSearch($('#q').value); });
+  $('#search').addEventListener('submit', (e) => { e.preventDefault(); $('#tabs>a[data-tab=rooms]').click(); runSearch($('#q').value); });
   $('#pclose').addEventListener('click', closeRoom);
   $('#authbtn').addEventListener('click', () => { if (!S.store?.signIn) return; if (S.store.user()) S.store.signOut(); else S.store.signIn(); });
   $('#scrim').addEventListener('click', closeRoom);
@@ -612,14 +582,15 @@ async function loadSchedule() {
   applyI18n();
   buildFloors();
   buildGuided();
-  buildMobile();
   setView(S.vmode);
   for (const x of $('#prog').children) x.setAttribute('aria-pressed', x.dataset.v === S.prog);
   bind();
   syncWhen();
   tick();
   setInterval(tick, 30000);
-  social = setupSocial({ S, esc, toast });
+  pages = setupPages({ S, esc, roomName, pickClass, examsHtml, bookRoom });
+  social = setupSocial({ S, esc, toast, onShow: () => pages.render() });
+  setupFx();
   loadSchedule().then(() => {
     buildCohorts();
     social.refresh();
@@ -627,8 +598,9 @@ async function loadSchedule() {
     // ?class=BA29 (the iPhone widget links here): pick that class.
     const qc = (new URLSearchParams(location.search).get('class') || '').toUpperCase();
     const full = qc && (S.meta?.sources || []).map((x) => x.cohort).find((c) => cohortShort(c) === qc);
-    if (full) { S.prog = full; ls.set('aiset.prog', full); buildCohorts(); }
-    if (S.prog !== 'all' && isPhone()) pickCohort(S.prog);
+    if (full) pickClass(full);
+    // Someone who picked a class before the Schedule page existed keeps it.
+    else if (!S.meta?.sources?.some((x) => x.cohort === S.cls)) S.cls = S.prog === 'all' ? '' : S.prog;
     render(); liftPlace(false);
     const m = location.hash.match(/^#room-(.+)$/); if (m) openRoom(m[1].replace('-', '.'));
   });
