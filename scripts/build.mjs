@@ -8,7 +8,7 @@ await fs.mkdir('dist/icons', { recursive: true });
 const files = [
   ['web/index.html', 'index.html'], ['web/app.js', 'app.js'], ['web/i18n.js', 'i18n.js'], ['src/logic.js', 'logic.js'],
   ['web/firebase.js', 'firebase.js'], ['web/firebase-config.js', 'firebase-config.js'], ['web/manifest.webmanifest', 'manifest.webmanifest'],
-  ['web/social.js', 'social.js'], ['web/scenes.js', 'scenes.js'], ['web/pages.js', 'pages.js'], ['web/tunnel.js', 'tunnel.js'], ['web/wow.js', 'wow.js'], ['web/fx.js', 'fx.js'], ['web/timetable.js', 'timetable.js'], ['web/matrix.js', 'matrix.js'], ['src/matrix.js', 'matrix-logic.js'], ['web/react-bits-license.txt', 'react-bits-license.txt'], ['data/communities.json', 'communities.json'],
+  ['web/social.js', 'social.js'], ['web/scenes.js', 'scenes.js'], ['web/pages.js', 'pages.js'], ['web/tunnel.js', 'tunnel.js'], ['web/wow.js', 'wow.js'], ['web/fx.js', 'fx.js'], ['web/timetable.js', 'timetable.js'], ['web/matrix.js', 'matrix.js'], ['web/clash.js', 'clash.js'], ['src/matrix.js', 'matrix-logic.js'], ['web/react-bits-license.txt', 'react-bits-license.txt'], ['data/communities.json', 'communities.json'],
   ['data/schedule.json', 'schedule.json'],
 ];
 for (const f of await fs.readdir('web/icons')) files.push([`web/icons/${f}`, `icons/${f}`]);

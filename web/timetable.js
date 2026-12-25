@@ -5,13 +5,13 @@ import { t, fmtDate } from './i18n.js';
 const $ = (s) => document.querySelector(s);
 const SPAN = CLOSE - OPEN, pct = (m) => ((m - OPEN) / SPAN) * 100;
 
-export function setupTimetable({ S, esc, bookRoom }) {
+export function setupTimetable({ S, esc, bookRoom, clash }) {
   let date = null, html = '', placed = false; // date null = today
   const day = () => date || tbilisiNow().date;
   const label = (r) => ({ CH: t('confHall'), MMA: 'MZIA', '5.8': t('meetingRoom'), '2.2': t('computerLab') })[r.id] || r.id;
 
   function blocks(r, d) {
-    const cls = mergeSessions(S.events.filter((e) => e.r === r.id && e.d === d)).map((e) => ({ s: e.s, e: e.e, title: e.t, who: [e.c, ...(e.also || [])].map(cohortShort).join(', '), kind: S.cls && isFor(e, S.cls) ? 'my' : e.p === 'MA' ? 'ma' : 'ba' }));
+    const cls = mergeSessions(S.events.filter((e) => e.r === r.id && e.d === d)).map((e) => ({ s: e.s, e: e.e, title: e.t, who: [e.c, ...(e.also || [])].map(cohortShort).join(', '), clash: !!clash.forClass(e), kind: S.cls && isFor(e, S.cls) ? 'my' : e.p === 'MA' ? 'ma' : 'ba' }));
     const bk = S.bookings.filter((b) => b.room === r.id && b.date === d && !b.cancelled).map((b) => ({ s: b.start, e: b.end, title: b.purpose, who: b.owner === S.me ? t('yours') : t('bookingL'), kind: 'bkd' }));
     // Things at the same time go on separate lines.
     const ends = [];
@@ -33,7 +33,7 @@ export function setupTimetable({ S, esc, bookRoom }) {
       for (const r of ROOMS.filter((x) => x.floor === f)) {
         const { list, lanes } = blocks(r, d);
         h += `<div class="ttrow" style="--lanes:${lanes}"><div class="ttr"><button data-open="${r.id}" data-date="${d}"><b>${esc(label(r))}</b><small>${esc(t('kind_' + r.kind))}</small></button><button class="ttadd" data-ttadd="${r.id}" aria-label="${esc(t('bookNamed', { room: label(r) }))}">+</button></div><div class="ttl" data-ttrow="${r.id}">` +
-          list.map((x) => `<button class="ttb ${x.kind}${d < now.date || (d === now.date && x.e <= now.min) ? ' past' : ''}" data-open="${r.id}" data-date="${d}" style="left:${pct(Math.max(x.s, OPEN))}%;width:${pct(Math.min(x.e, CLOSE)) - pct(Math.max(x.s, OPEN))}%;--l:${x.lane};--d:${((x.s - OPEN) / SPAN).toFixed(2)}" title="${esc(`${toHHMM(x.s)}–${toHHMM(x.e)} ${x.title} (${x.who})`)}"><span><i>${esc(x.who)}</i> ${toHHMM(x.s)}</span><b>${esc(x.title)}</b></button>`).join('') + '</div></div>';
+          list.map((x) => `<button class="ttb ${x.kind}${d < now.date || (d === now.date && x.e <= now.min) ? ' past' : ''}${x.clash ? ' clashed' : ''}" data-open="${r.id}" data-date="${d}" style="left:${pct(Math.max(x.s, OPEN))}%;width:${pct(Math.min(x.e, CLOSE)) - pct(Math.max(x.s, OPEN))}%;--l:${x.lane};--d:${((x.s - OPEN) / SPAN).toFixed(2)}" title="${esc(`${toHHMM(x.s)}–${toHHMM(x.e)} ${x.title} (${x.who})`)}"><span><i>${esc(x.who)}</i> ${toHHMM(x.s)}</span><b>${esc(x.title)}</b></button>`).join('') + '</div></div>';
       }
     }
     if (d === now.date && now.min >= OPEN && now.min <= CLOSE) h += `<div class="ttline" style="--p:${pct(now.min) / 100}"></div>`;

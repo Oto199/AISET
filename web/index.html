@@ -218,14 +218,13 @@ label.f input:focus,label.f select:focus{border-color:var(--ink)}
 .gbadge{grid-column:1;align-self:center;justify-self:start;width:36px;height:36px;border-radius:50%;border:0;background:#2b2a27;color:#fff;font-weight:800;font-size:16px;transition:background .3s;z-index:2}
 .gbadge.on{background:#d6962a}
 .gshaft{grid-row:1/6;grid-column:14;position:relative;margin:0 5px;border-radius:12px;background:#a3a79e;overflow:hidden;box-shadow:inset 5px 0 0 -3px #8b8f86,inset -5px 0 0 -3px #8b8f86}
-.gcar{position:absolute;left:8px;right:8px;top:0;border-radius:8px;background:#8a5a34;transition:transform .8s cubic-bezier(.5,0,.3,1);z-index:1}
+.gcar{position:absolute;left:8px;right:8px;top:0;border-radius:8px 8px 1px 1px;background:#8a5a34;transition:transform .8s cubic-bezier(.5,0,.3,1);z-index:1}
 .gcar::before{content:"";position:absolute;left:50%;bottom:100%;width:1.5px;height:2000px;background:#4e4b46}
 .gcar .cab{position:absolute;inset:9px 10px 0;border-radius:4px 4px 0 0;background:#cfd2d3;overflow:hidden}
-.gcar .cab::before{content:"";position:absolute;left:0;right:0;top:0;height:9px;background:repeating-linear-gradient(90deg,#bcbfc0 0 3px,#6f7273 3px 4px,#bcbfc0 4px 7px)}
-.gcar .cab::after{content:"";position:absolute;left:3px;top:30%;width:8px;height:28%;border-radius:2px;background:radial-gradient(circle,#7d8183 1px,transparent 1.5px) 0 0/4px 5px #e6e8e8;box-shadow:0 0 0 .5px #a9acad}
+.gcar .cab::after{content:"";position:absolute;left:3px;top:30%;width:8px;height:35px;border-radius:2px;background:radial-gradient(circle,#7d8183 1px,transparent 1.5px) 0 0/4px 5px #e6e8e8;box-shadow:0 0 0 .5px #a9acad}
 .gcar .dl,.gcar .dr{position:absolute;top:0;bottom:0;width:50%;background:#eeefec;border:1px solid #c8cac4;transition:transform .4s ease-in-out;z-index:1}
 .gcar .dl{left:0;border-radius:2px 0 0 0}.gcar .dr{right:0;border-radius:0 2px 0 0}
-.gcar.open .dl{transform:translateX(-96%)}.gcar.open .dr{transform:translateX(96%)}
+.gcar.open .dl{transform:translateX(-102%)}.gcar.open .dr{transform:translateX(102%)}
 .gplace{position:relative;z-index:1;margin:5px 0 8px;overflow:hidden;color:#5d6a58;font-size:12.5px;pointer-events:none;min-width:0}
 .gplace>span,.mplace>span{position:absolute;left:10px;top:4px;font-weight:700;z-index:1}
 .gplace svg{position:absolute;inset:0;width:100%;height:100%}
@@ -560,13 +559,23 @@ button.sroom:hover{background:var(--ink);color:var(--bg)}.searlier,.smore,.sclsb
   .gface{border-radius:12px;margin:-7px -4px -6px}.gface.wing{margin-left:-2px}.gstreet{margin:2px -4px 0}
   .gfl{border-radius:7px;box-shadow:inset 0 3px 0 #f5f5f0,inset 0 -5px 0 var(--tile)}
   .gbadge{width:17px;height:24px;border-radius:6px;font-size:12px;padding:0}
-  .gshaft{margin:0 2px;border-radius:7px}.gcar{left:4px;right:4px;border-radius:6px}.gcar .cab{inset:5px 5px 0;border-radius:3px 3px 0 0}.gcar .cab::before{display:none}
+  .gshaft{margin:0 2px;border-radius:7px}.gcar{left:4px;right:4px;border-radius:6px}.gcar .cab{inset:5px 5px 0;border-radius:3px 3px 0 0}.gcar .cab::after{height:28%}
   .gplace{font-size:11px;margin:3px 0 5px}.gplace>span{left:5px;top:2px}.gstud{margin:0 0 5px;border-radius:7px 7px 0 0}.gstud>span{top:5px}
   .groom,.groom.room-g{margin:6px 1.5px 9px;padding:6px 2px 7px 4px;border-radius:8px}
   .groom .no,#g-room-5-8 .no{font-size:14px;letter-spacing:-.02em}#g-room-5-8 .no,#g-room-2-2 .no,#g-room-CH .no{font-size:11px;font-weight:700;letter-spacing:-.04em;line-height:1.1}#g-room-5-8,#g-room-2-2{padding-inline:3px 1px}#g-room-5-8 .no{font-size:min(11px,2.75vw)}#g-room-2-2 .no{font-size:min(10.5px,2.7vw)}.groom .nm{font-size:11px}
   .groom .st{font-size:min(11px,2.8vw);letter-spacing:-.035em;line-height:1.15;gap:0;padding-top:3px}.groom .st i{display:none}
   .groom .co{margin-top:3px;padding:2px 3px;font-size:11px;border-radius:5px}.groom .co b,.groom .co .cl.more{font-size:11px}.groom .co .cl{display:none}.groom .mine{top:auto;bottom:6px;right:3px;font-size:10px;padding:0 4px}
 }
+/* two classes in one room */
+.clash{display:inline-flex;align-items:center;gap:6px;min-height:36px;margin-top:6px;padding:5px 12px 5px 9px;border-radius:9px;border:2px solid var(--soon);background:color-mix(in srgb,var(--soon) 14%,var(--bg));color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;text-align:left;cursor:pointer}
+.clash:hover{background:color-mix(in srgb,var(--soon) 26%,var(--bg))}.clash svg,.ttb svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--soon);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#ptl>.clash{margin:0 0 12px}.ttb.clashed{border:2px solid var(--soon)}
+.clashd{width:min(460px,calc(100vw - 32px));border:0;border-radius:18px;padding:22px;background:var(--bg);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.35)}.clashd::backdrop{background:rgba(0,0,0,.5)}
+.clashd[open]{animation:clashin .32s cubic-bezier(.2,1.3,.4,1)}@keyframes clashin{from{opacity:0;transform:translateY(18px) scale(.96)}}
+.clashd .close{float:right}.clashd h2{margin:0 0 4px}.clashd p{margin:0 0 12px}#clashw{color:var(--mute)}
+#clashl{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}#clashl li{display:grid;gap:2px;padding:10px 14px;border-radius:10px;background:var(--card);border-left:5px solid var(--soon);overflow-wrap:anywhere}#clashl time{font-weight:800;font-variant-numeric:tabular-nums}#clashl small{color:var(--mute);font-size:13px}
+.clashb{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.clashb .btn{flex:1 1 170px;text-align:center;text-decoration:none}.clashd .note{margin:0}
+@media (prefers-reduced-motion:reduce){.clashd[open]{animation:none}}
 </style>
 </head>
 <body>
@@ -764,6 +773,14 @@ button.sroom:hover{background:var(--ink);color:var(--bg)}.searlier,.smore,.sclsb
     </form>
   </div>
 </aside>
+<dialog class="clashd" id="clash" aria-labelledby="clashh">
+  <button class="close" type="button" data-close aria-label="Close">×</button>
+  <h2 id="clashh" data-i18n="clashH"></h2><p id="clashw"></p>
+  <ul id="clashl"></ul>
+  <p data-i18n="clashP"></p>
+  <div class="clashb"><a class="btn red" id="clashgo" target="_blank" rel="noopener" data-i18n="clashGo"></a><button class="btn ghost" type="button" id="clashcopy" data-i18n="clashCopy"></button></div>
+  <p class="note" data-i18n="clashNote"></p>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
 <script type="module" src="app.js"></script>
 </body>

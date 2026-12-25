@@ -163,6 +163,21 @@ export function mergeSessions(list, gap = 15) {
   return out;
 }
 
+// Two different classes in the same room at the same time, as ISET's calendars have them, soonest first.
+// Left out: exams that share a room on purpose, and the same class entered twice.
+export function clashes(events) {
+  const days = {}, out = [], same = (x) => String(x).toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  for (const e of events) (days[`${e.d}|${e.r}`] ||= []).push(e);
+  for (const day of Object.values(days)) {
+    const list = mergeSessions(day);
+    list.forEach((a, i) => { for (const b of list.slice(i + 1)) {
+      if (!overlaps(a.s, a.e, b.s, b.e) || same(a.t) === same(b.t) || (isExam(a.t) && isExam(b.t))) continue;
+      out.push({ r: a.r, d: a.d, s: Math.max(a.s, b.s), e: Math.min(a.e, b.e), a, b });
+    } });
+  }
+  return out.sort((x, y) => x.d.localeCompare(y.d) || x.s - y.s);
+}
+
 // A cohort's day grouped by room: { '5.2': [merged sessions…], … }.
 export function cohortRooms(events, cohort, date) {
   const out = {};

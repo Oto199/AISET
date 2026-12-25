@@ -10,7 +10,7 @@ const inBuilding = (id) => ROOMS.some((r) => r.id === id);
 // Replace the contents only when they changed, so the half-minute refresh never takes the focus away.
 const put = (el, html) => { if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; } };
 
-export function setupPages({ S, esc, roomName, pickClass, examsHtml, bookRoom }) {
+export function setupPages({ S, esc, roomName, pickClass, examsHtml, bookRoom, clash }) {
   let week = null; // the Monday shown; null = decide from today
 
   const classes = () => (S.meta?.sources || []).map((s) => s.cohort);
@@ -19,7 +19,7 @@ export function setupPages({ S, esc, roomName, pickClass, examsHtml, bookRoom })
     : /holiday/i.test(e.t) ? '' : `<span class="sroom out">${esc(e.r || t('noRoom'))}</span>`);
   function item(e, now) {
     const past = e.d < now.date || (e.d === now.date && e.e <= now.min), on = e.d === now.date && e.s <= now.min && now.min < e.e;
-    return `<li class="sitem${past ? ' past' : ''}${on ? ' on' : ''}${isExam(e.t) ? ' exam' : ''}"><time>${time(e)}${on ? ` <em>${esc(t('now'))}</em>` : ''}</time><b>${esc(e.t)}</b>${e.l ? `<small>${esc(e.l)}</small>` : ''}${place(e)}</li>`;
+    return `<li class="sitem${past ? ' past' : ''}${on ? ' on' : ''}${isExam(e.t) ? ' exam' : ''}"><time>${time(e)}${on ? ` <em>${esc(t('now'))}</em>` : ''}</time><b>${esc(e.t)}</b>${e.l ? `<small>${esc(e.l)}</small>` : ''}${clash.forClass(e)}${place(e)}</li>`;
   }
 
   /* ---------------- schedule ---------------- */
@@ -91,7 +91,7 @@ export function setupPages({ S, esc, roomName, pickClass, examsHtml, bookRoom })
   }
 
   $('#hrot').dataset.rotate = t('heroWords');
-  const wow = setupWow($('#t-home')), timetable = setupTimetable({ S, esc, bookRoom }), matrix = setupMatrix({ S, esc });
+  const wow = setupWow($('#t-home')), timetable = setupTimetable({ S, esc, bookRoom, clash }), matrix = setupMatrix({ S, esc });
   const pickHere = (c) => { week = null; $('#sdays').classList.remove('all'); pickClass(c); };
   const moreMenu = wow.menu($('#smore'), $('#smenu'), pickHere), allMenu = wow.menu($('#sclsb'), $('#sclsm'), pickHere); // phone, computer
   const classMenu = wow.menu($('#hclass'), $('#hclasses'), (c) => { week = null; pickClass(c); });

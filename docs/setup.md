@@ -27,6 +27,9 @@ When a step says "send me", paste it into the chat and I'll do the rest.
   1. GitHub → Settings → Developer settings → Fine-grained tokens: only the `aiset` repository, **Actions: Read and write**, one year.
   2. <https://script.new>: paste the script. Project Settings → Script properties: add `GITHUB_KEY` with the token.
   3. Run `start` once and allow it. Google emails you if a refresh can't be started, for example when the token expires.
+  4. Run `testEmail` once and allow it. After that you get an email, at most once a day, when the schedule on the site is over 3 hours old.
+- A refresh stops without publishing when a calendar suddenly loses more than half of its coming classes (renamed, emptied or made private). The site keeps the last good copy.
+  If the change is real, publish it with **Run workflow** on GitHub, leaving the timer box empty.
 - The variable `SITE_URL` is `https://aiset.tech`.
 - The secret `FIREBASE_SERVICE_ACCOUNT_AISET_APP` was made by `npx firebase init hosting:github`. If it is ever lost, run that again:
   answer `Oto199/aiset`, then No to everything else, and delete the `firebase-hosting-pull-request.yml` it adds.

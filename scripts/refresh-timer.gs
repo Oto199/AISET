@@ -10,7 +10,38 @@ function start() {
 }
 
 function timer() {
-  if (Number(Utilities.formatDate(new Date(), 'Asia/Tbilisi', 'H')) >= 9) refresh();
+  const hour = Number(Utilities.formatDate(new Date(), 'Asia/Tbilisi', 'H'));
+  if (hour >= 11) watch();
+  if (hour >= 9) refresh();
+}
+
+// Emails you, at most once a day, when the schedule on the site is over 3 hours old. A working refresh keeps it under 2.5.
+// Whatever breaks (a calendar, GitHub, the hosting), the site's copy gets old, so this notices it.
+function watch() {
+  let problem = '';
+  try {
+    const res = UrlFetchApp.fetch('https://aiset.tech/schedule.json?t=' + Date.now(), { muteHttpExceptions: true });
+    if (res.getResponseCode() !== 200) problem = 'aiset.tech answered ' + res.getResponseCode() + ' for the schedule.';
+    else {
+      const hours = (Date.now() - new Date(JSON.parse(res.getContentText()).syncedAt).getTime()) / 36e5;
+      if (!(hours <= 3)) problem = 'The schedule on aiset.tech was last updated ' + Math.round(hours) + ' hours ago.';
+    }
+  } catch (e) { problem = 'aiset.tech could not be read: ' + e.message; }
+  if (problem) warn(problem);
+}
+
+function warn(problem) {
+  const props = PropertiesService.getScriptProperties(), today = Utilities.formatDate(new Date(), 'Asia/Tbilisi', 'yyyy-MM-dd');
+  if (props.getProperty('WARNED') === today) return;
+  MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'AISET stopped updating', problem +
+    '\n\nOpen the newest run to see why: https://github.com/Oto199/aiset/actions' +
+    '\nIf it says a calendar lost most of its classes, compare it with the schedule page on iset.ge.');
+  props.setProperty('WARNED', today);
+}
+
+// Run this once by hand after pasting the code: it asks for permission to email you and sends a test.
+function testEmail() {
+  MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'AISET warning test', 'Warnings work. You will get one like this if the schedule stops updating.');
 }
 
 function refresh() {

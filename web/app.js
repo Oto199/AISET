@@ -4,6 +4,7 @@ import { firebaseConfig } from './firebase-config.js';
 import { setupSocial } from './social.js';
 import { setupFx } from './fx.js';
 import { setupPages } from './pages.js';
+import { setupClash } from './clash.js';
 import { libraryScene, adminScene, lobbyScene, studScene } from './scenes.js';
 
 const $ = (s) => document.querySelector(s);
@@ -20,6 +21,7 @@ const S = {
 };
 
 let social = null; // the page switcher, Communities and Chats
+let clash;
 let pages = null; // Schedule and Home
 
 /* ---------------- bookings store ---------------- */
@@ -413,15 +415,20 @@ function renderPanel() {
     let h = '';
     for (let m = OPEN - (OPEN % 60) + (OPEN % 60 ? 60 : 0); m <= CLOSE; m += 60) h += `<div class="h" style="top:${pct(m)}%"><span>${toHHMM(m)}</span></div>`;
     for (const [a, b] of gaps) h += `<button class="blk gap" style="top:${pct(a)}%;height:${pct(b) - pct(a)}%" data-gap="${a}-${b}">+ ${esc(t('bookGap', { a: toHHMM(a), b: toHHMM(b) }))}</button>`;
+    // Things at the same time stand side by side.
+    const ends = []; let group = [], until = 0;
+    const close = () => { for (const x of group) x.n = ends.length; ends.length = 0; group = []; };
+    for (const i of items) { if (i.s >= until) close(); until = Math.max(until, i.e); let k = ends.findIndex((e) => e <= i.s); if (k < 0) k = ends.length; ends[k] = i.e; i.k = k; group.push(i); }
+    close();
     for (const i of items) {
       const vis = Math.max(i.s, OPEN), ve = Math.min(i.e, CLOSE); if (ve <= vis) continue;
       const past = d < v.date || (d === v.date && i.e <= v.min);
       const sub = i.type === 'class' ? [i.who, i.cohort].filter(Boolean).join(' · ') : (i.owner === S.me ? t('yourBooking') : t('bookedBy', { who: i.who }));
-      h += `<div class="blk ${i.type}${past ? ' past' : ''}" style="top:${pct(vis)}%;height:${pct(ve) - pct(vis)}%"><b>${toHHMM(i.s)}–${toHHMM(i.e)} ${esc(i.title)}</b>${esc(sub)}</div>`;
+      h += `<div class="blk ${i.type}${past ? ' past' : ''}" style="top:${pct(vis)}%;height:${pct(ve) - pct(vis)}%${i.n > 1 ? `;left:calc(8px + (100% - 12px) * ${i.k / i.n});right:auto;width:calc((100% - 12px) / ${i.n} - 3px)` : ''}"><b>${toHHMM(i.s)}–${toHHMM(i.e)} ${esc(i.title)}</b>${esc(sub)}</div>`;
     }
     if (!items.length && !gaps.length) h += `<p class="empty" style="position:absolute;top:40%;left:12px">${esc(dowOf(d) === 0 ? t('sunday') : t('nothing'))}</p>`;
     if (d === v.date && v.min >= OPEN && v.min <= CLOSE) h += `<div class="nowl" style="top:${pct(v.min)}%" aria-label="${esc(t('now'))}"></div>`;
-    $('#ptl').innerHTML = `<div class="tl" style="--hours:${hours}">${h}</div>`;
+    $('#ptl').innerHTML = `${clash?.forRoom(id, d) || ''}<div class="tl" style="--hours:${hours}">${h}</div>`;
   } else {
     const w0 = weekStart(d);
     $('#pdate').textContent = `${fmtDate(w0, { day: 'numeric', month: 'short' })} – ${fmtDate(addDays(w0, 5), { day: 'numeric', month: 'short' })}`;
@@ -584,7 +591,9 @@ async function loadSchedule() {
   syncWhen();
   tick();
   setInterval(tick, 30000);
-  pages = setupPages({ S, esc, roomName, pickClass, examsHtml, bookRoom });
+  clash = setupClash({ S, esc, roomName, toast });
+  addEventListener('aiset-told', render);
+  pages = setupPages({ S, esc, roomName, pickClass, examsHtml, bookRoom, clash });
   social = setupSocial({ S, esc, toast, onShow: () => pages.render() });
   setupFx();
   setupTheme();
